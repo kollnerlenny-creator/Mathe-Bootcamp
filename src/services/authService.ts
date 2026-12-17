@@ -195,14 +195,44 @@ function extractFirebaseErrorCode(error: unknown): string {
     : '';
 }
 
+function extractErrorDetail(error: unknown): string {
+  if (typeof error === 'object' && error !== null && 'code' in error) {
+    return String((error as { code?: unknown }).code);
+  }
+  if (error instanceof Error) {
+    try {
+      const parsed = JSON.parse(error.message) as { error?: string };
+      if (parsed?.error) return parsed.error.slice(0, 120);
+    } catch {
+      return error.message.slice(0, 120);
+    }
+  }
+  return '';
+}
+
 function mapFirebaseAuthError(
   error: unknown,
   context: 'google' | 'login' | 'register' | 'reset'
 ): string {
   const code = extractFirebaseErrorCode(error);
+  const host = typeof window !== 'undefined' ? window.location.hostname : '';
+  console.error('[Auth Error]', context, code || error);
+
   switch (code) {
     case 'auth/operation-not-allowed':
-      return 'Die E-Mail/Passwort-Anmeldung ist in Firebase Authentication noch nicht aktiviert. Bitte aktiviere den Anbieter „E-Mail/Passwort“ in der Firebase Console.';
+      return context === 'google'
+        ? 'Die Google-Anmeldung ist in Firebase Authentication noch nicht aktiviert. Bitte aktiviere den Anbieter „Google“ in der Firebase Console.'
+        : 'Die E-Mail/Passwort-Anmeldung ist in Firebase Authentication noch nicht aktiviert. Bitte aktiviere den Anbieter „E-Mail/Passwort“ in der Firebase Console.';
+    case 'auth/unauthorized-domain':
+      return `Diese Domain (${host || 'aktueller Host'}) ist in Firebase noch nicht für die Google-Anmeldung freigegeben. Füge sie in der Firebase Console unter Authentication → Einstellungen → Autorisierte Domains hinzu oder melde dich per E-Mail an.`;
+    case 'auth/internal-error':
+      return 'Der Browser hat das Google-Anmeldefenster blockiert (häufig wegen Drittanbieter-Cookies im eingebetteten Fenster). Bitte Drittanbieter-Cookies zulassen, die App in einem eigenen Tab öffnen oder per E-Mail anmelden.';
+    case 'auth/cancelled-popup-request':
+      return 'Anfrage abgebrochen, da bereits ein Anmeldefenster geöffnet war. Bitte versuche es noch einmal.';
+    case 'auth/web-storage-unsupported':
+      return 'Cookies oder Web-Speicher sind in diesem Browser deaktiviert. Bitte aktiviere sie für die Anmeldung.';
+    case 'auth/account-exists-with-different-credential':
+      return 'Für diese E-Mail-Adresse existiert bereits ein Konto mit einer anderen Anmeldeart (z. B. E-Mail & Passwort).';
     case 'auth/email-already-in-use':
       return 'Für diese E-Mail-Adresse existiert bereits ein Konto. Melde dich direkt an oder nutze „Passwort vergessen?“ (falls du dich zuvor mit Google angemeldet hast).';
     case 'auth/invalid-credential':
@@ -223,17 +253,20 @@ function mapFirebaseAuthError(
       return 'Anmeldung abgebrochen. Bitte schließe das Anmeldefenster erst nach der Bestätigung.';
     case 'auth/popup-blocked':
       return 'Das Anmelde-Popup wurde vom Browser blockiert. Bitte Popups für diese Seite zulassen und erneut versuchen.';
-    default:
+    default: {
+      const detail = extractErrorDetail(error);
+      const suffix = detail ? ` (${detail})` : '';
       if (context === 'register') {
-        return 'Registrierung fehlgeschlagen. Bitte prüfe deine Eingaben und versuche es erneut.';
+        return `Registrierung fehlgeschlagen. Bitte prüfe deine Eingaben und versuche es erneut.${suffix}`;
       }
       if (context === 'reset') {
-        return 'E-Mail zum Zurücksetzen konnte nicht gesendet werden. Bitte prüfe die Adresse.';
+        return `E-Mail zum Zurücksetzen konnte nicht gesendet werden. Bitte prüfe die Adresse.${suffix}`;
       }
       if (context === 'google') {
-        return 'Google-Anmeldung fehlgeschlagen. Bitte prüfe deine Verbindung und versuche es erneut.';
+        return `Google-Anmeldung fehlgeschlagen.${suffix}`;
       }
-      return 'Anmeldung fehlgeschlagen. Bitte prüfe deine Zugangsdaten und versuche es erneut.';
+      return `Anmeldung fehlgeschlagen. Bitte prüfe deine Zugangsdaten und versuche es erneut.${suffix}`;
+    }
   }
 }
 
@@ -487,15 +520,27 @@ export const authService = {
   },
 
   async loginWithGoogle(): Promise<AuthResult> {
+    let credentialUser: FirebaseUser;
     try {
+      auth.languageCode = 'de';
       const credential = await signInWithPopup(auth, googleProvider);
-      localStorage.removeItem(STORAGE_DEMO_SESSION_KEY);
-      const user = await fetchOrInitializeCloudUser(credential.user);
-      return { ok: true, user };
+      credentialUser = credential.user;
     } catch (error: unknown) {
       return {
         ok: false,
         error: mapFirebaseAuthError(error, 'google'),
+      };
+    }
+
+    try {
+      localStorage.removeItem(STORAGE_DEMO_SESSION_KEY);
+      const user = await fetchOrInitializeCloudUser(credentialUser);
+      return { ok: true, user };
+    } catch (error: unknown) {
+      const detail = extractErrorDetail(error);
+      return {
+        ok: false,
+        error: `Google-Anmeldung erfolgreich, aber das Laden deines Cloud-Profils ist fehlgeschlagen${detail ? ` (${detail})` : ''}.`,
       };
     }
   },
@@ -509,16 +554,27 @@ export const authService = {
       return { ok: false, error: 'Bitte gib dein Passwort ein.' };
     }
 
+    let credentialUser: FirebaseUser;
     try {
       auth.languageCode = 'de';
       const credential = await signInWithEmailAndPassword(auth, cleanEmail, password);
-      localStorage.removeItem(STORAGE_DEMO_SESSION_KEY);
-      const user = await fetchOrInitializeCloudUser(credential.user);
-      return { ok: true, user };
+      credentialUser = credential.user;
     } catch (error: unknown) {
       return {
         ok: false,
         error: mapFirebaseAuthError(error, 'login'),
+      };
+    }
+
+    try {
+      localStorage.removeItem(STORAGE_DEMO_SESSION_KEY);
+      const user = await fetchOrInitializeCloudUser(credentialUser);
+      return { ok: true, user };
+    } catch (error: unknown) {
+      const detail = extractErrorDetail(error);
+      return {
+        ok: false,
+        error: `Anmeldung erfolgreich, aber dein Cloud-Profil konnte nicht geladen werden${detail ? ` (${detail})` : ''}.`,
       };
     }
   },
@@ -542,20 +598,31 @@ export const authService = {
       pendingRegistrationName = { email: cleanEmail, displayName: cleanName };
     }
 
+    let credentialUser: FirebaseUser;
     try {
       auth.languageCode = 'de';
       const credential = await createUserWithEmailAndPassword(auth, cleanEmail, password);
       if (cleanName) {
         await updateProfile(credential.user, { displayName: cleanName });
       }
-      localStorage.removeItem(STORAGE_DEMO_SESSION_KEY);
-      const user = await fetchOrInitializeCloudUser(credential.user);
-      return { ok: true, user };
+      credentialUser = credential.user;
     } catch (error: unknown) {
       pendingRegistrationName = null;
       return {
         ok: false,
         error: mapFirebaseAuthError(error, 'register'),
+      };
+    }
+
+    try {
+      localStorage.removeItem(STORAGE_DEMO_SESSION_KEY);
+      const user = await fetchOrInitializeCloudUser(credentialUser);
+      return { ok: true, user };
+    } catch (error: unknown) {
+      const detail = extractErrorDetail(error);
+      return {
+        ok: false,
+        error: `Konto erstellt, aber das Cloud-Profil konnte nicht gespeichert werden${detail ? ` (${detail})` : ''}.`,
       };
     }
   },

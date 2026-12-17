@@ -179,10 +179,22 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onAuthenticated }) => {
           {error && (
             <div
               role="alert"
-              className="flex items-start gap-2.5 p-3 rounded-lg bg-[#FDF0EE] border border-[#F2C0BA] text-xs text-[#B93829] animate-panel-enter"
+              className="flex flex-col gap-2 p-3 rounded-lg bg-[#FDF0EE] border border-[#F2C0BA] text-xs text-[#B93829] animate-panel-enter"
             >
-              <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
-              <span>{error}</span>
+              <div className="flex items-start gap-2.5">
+                <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
+                <span>{error}</span>
+              </div>
+              {typeof window !== 'undefined' && window.self !== window.top && (
+                <a
+                  href={window.location.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="self-start ml-6 font-medium underline underline-offset-2 text-[#9C4118] hover:text-[#241E18]"
+                >
+                  App direkt in neuem Tab öffnen →
+                </a>
+              )}
             </div>
           )}
 
