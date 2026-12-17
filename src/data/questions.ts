@@ -1355,5 +1355,105 @@ export const QUESTIONS: Question[] = [
     finalAnswer:
       'a) Es wird höchstens eine Kugel mit der Zahl $b$ entnommen.\nb) $a = 6$ und $b = 11$.',
   },
+  {
+    id: 'ana-5-q3',
+    title: 'Partielle Integration & Stammfunktion von x·e^x',
+    category: 'analysis',
+    examPart: 'teil-a',
+    difficulty: 3,
+    difficultyLabel: 'Schwer',
+    type: 'multiple-choice',
+    relatedTopicId: 'ana-5',
+    prompt:
+      'Berechnen Sie mithilfe der partiellen Integration den exakten Wert des bestimmten Integrals $\\int_0^1 x \\cdot e^x\\,dx$.',
+    hint: 'Wähle $u(x) = x$ ($u\' = 1$) und $v\'(x) = e^x$ ($v = e^x$), dann $\\int u\\cdot v\'\\,dx = [u\\cdot v] - \\int u\'\\cdot v\\,dx$.',
+    options: [
+      { id: 'a', label: '$1$' },
+      { id: 'b', label: '$e - 1$' },
+      { id: 'c', label: '$e$' },
+      { id: 'd', label: '$2e - 1$' },
+    ],
+    correctOptionId: 'a',
+    solutionSteps: [
+      {
+        title: 'Partielle Integration ansetzen',
+        explanation: 'Mit $u(x) = x$ ($u\'(x) = 1$) und $v\'(x) = e^x$ ($v(x) = e^x$) ergibt sich:',
+        math: '\\int_0^1 x\\cdot e^x\\,dx = \\Big[x\\cdot e^x\\Big]_0^1 - \\int_0^1 1\\cdot e^x\\,dx',
+      },
+      {
+        title: 'Grenzen einsetzen und auswerten',
+        explanation: 'Das verbleibende Integral über $e^x$ ist direkt $e^1 - e^0 = e - 1$:',
+        math: '(1\\cdot e - 0) - (e - 1) = e - e + 1 = 1',
+      },
+    ],
+    finalAnswer: 'Der Wert des Integrals ist $1$ (Antwort A).',
+  },
+  {
+    id: 'geo-4-q3',
+    title: 'Schattenwurf eines Mastes (Parallelprojektion)',
+    category: 'geometrie',
+    examPart: 'teil-a',
+    difficulty: 2,
+    difficultyLabel: 'Mittel',
+    type: 'free-text',
+    relatedTopicId: 'geo-4',
+    prompt:
+      'Ein Fahnenmast hat seine Spitze bei $S(2\\mid 3\\mid 6)$. Paralleles Sonnenlicht fällt in Richtung $\\vec{v} = \\begin{pmatrix}1\\\\-1\\\\-2\\end{pmatrix}$ ein. Bestimmen Sie den Schattenpunkt $S\'$ der Mastspitze auf dem horizontalen Boden ($x_1x_2$-Ebene, $x_3 = 0$).',
+    hint: 'Stelle den Lichtstrahl $s: \\vec{x} = \\vec{OS} + t\\vec{v}$ auf und setze die $x_3$-Koordinate gleich $0$.',
+    solutionSteps: [
+      {
+        title: 'Lichtstrahl durch S aufstellen',
+        explanation: 'Gerade durch $S(2\\mid 3\\mid 6)$ mit Richtungsvektor $\\vec{v}$:',
+        math: 's:\\; \\vec{x} = \\begin{pmatrix}2\\\\3\\\\6\\end{pmatrix} + t\\begin{pmatrix}1\\\\-1\\\\-2\\end{pmatrix}',
+      },
+      {
+        title: 'Schnitt mit der Bodenebene x_3 = 0',
+        explanation: 'Die dritte Koordinate muss $0$ sein:',
+        math: '6 - 2t = 0 \\iff t = 3',
+      },
+      {
+        title: 'Schattenpunkt S\' berechnen',
+        explanation: 'Einsetzen von $t = 3$ in die Geradengleichung:',
+        math: '\\vec{OS\'} = \\begin{pmatrix}2\\\\3\\\\6\\end{pmatrix} + 3\\begin{pmatrix}1\\\\-1\\\\-2\\end{pmatrix} = \\begin{pmatrix}5\\\\0\\\\0\\end{pmatrix}',
+      },
+    ],
+    finalAnswer: 'Der Schattenpunkt der Mastspitze liegt bei $S\'(5\\mid 0\\mid 0)$.',
+  },
+  {
+    id: 'sto-4-q3',
+    title: 'Konfidenzintervall (95 %) bestimmen & interpretieren',
+    category: 'stochastik',
+    examPart: 'teil-b',
+    difficulty: 3,
+    difficultyLabel: 'Schwer',
+    type: 'free-text',
+    relatedTopicId: 'sto-4',
+    prompt:
+      'In einer Umfrage unter $n = 400$ zufällig ausgewählten Wahlberechtigten befürworten $k = 240$ Personen ein Projekt.\n' +
+      'a) Bestimmen Sie näherungsweise das $95\\,\\%$-Konfidenzintervall ($z = 1{,}96$) für den wahren Anteil $p$ in der Bevölkerung.\n' +
+      'b) Erläutern Sie, wie sich die Intervallbreite verändert, wenn statt $400$ nun $1600$ Personen befragt werden.',
+    hint: 'a) Berechne $\\hat{p} = \\frac{240}{400} = 0{,}6$ und $\\hat{p} \\pm 1{,}96\\sqrt{\\frac{\\hat{p}(1-\\hat{p})}{n}}$.\nb) Im Nenner steht $\\sqrt{n}$: Vervierfachung von $n$ bedeutet Faktor $\\frac{1}{\\sqrt{4}} = \\frac{1}{2}$!',
+    solutionSteps: [
+      {
+        title: 'a) Relative Häufigkeit und Standardfehler berechnen',
+        explanation: 'Aus $n = 400$ und $k = 240$ folgt $\\hat{p} = 0{,}6$:',
+        math: '\\sigma_{\\hat{p}} \\approx \\sqrt{\\frac{0{,}6\\cdot 0{,}4}{400}} = \\sqrt{\\frac{0{,}24}{400}} = \\frac{\\sqrt{0{,}24}}{20} \\approx 0{,}0245',
+      },
+      {
+        title: '95 %-Konfidenzintervall aufstellen',
+        explanation: 'Multiplikation mit $z = 1{,}96$ ($1{,}96 \\cdot 0{,}0245 \\approx 0{,}048$):',
+        math: '[0{,}6 - 0{,}048;\\; 0{,}6 + 0{,}048] = [0{,}552;\\; 0{,}648]',
+      },
+      {
+        title: 'b) Auswirkung einer Vervierfachung von n auf die Breite',
+        explanation:
+          'Da $n$ unter der Wurzel im Nenner steht, halbiert sich der Radius ($\\frac{1}{\\sqrt{4}} = \\frac{1}{2}$) bei gleichbleibendem $\\hat{p}$:',
+        math: '\\text{Bei } n = 1600 \\text{ halbiert sich die Intervallbreite auf ca. } 4{,}8\\text{ Prozentpunkte.}',
+      },
+    ],
+    finalAnswer:
+      'a) Das $95\\,\\%$-Konfidenzintervall beträgt näherungsweise $[0{,}552;\\; 0{,}648]$ (ca. $55{,}2\\,\\%$ bis $64{,}8\\,\\%$). b) Vervierfachung des Stichprobenumfangs halbiert die Intervallbreite.',
+  },
 ];
+
 

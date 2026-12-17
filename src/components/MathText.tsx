@@ -27,7 +27,7 @@ export const MathBlock: React.FC<MathBlockProps> = ({ latex, className = '' }) =
   const html = renderKatexToHtml(latex, true);
   return (
     <div
-      className={`overflow-x-auto text-[#F7F8F8] ${className}`}
+      className={`overflow-x-auto text-[#241E18] ${className}`}
       dangerouslySetInnerHTML={{ __html: html }}
     />
   );

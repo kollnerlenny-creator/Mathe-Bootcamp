@@ -1,17 +1,28 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Menu, Search, Terminal } from 'lucide-react';
+import { Loader2 } from 'lucide-react';
 import { AnalyticsView } from './components/AnalyticsView';
 import { AuthScreen } from './components/AuthScreen';
 import { CommandPalette } from './components/CommandPalette';
 import { DashboardView } from './components/DashboardView';
 import { Sidebar } from './components/Sidebar';
-import { TheoryView } from './components/TheoryView';
+import { StudyPlanView } from './components/StudyPlanView';
+import { TheoryView, TheoryViewMode } from './components/TheoryView';
 import { TrainingView } from './components/TrainingView';
 import { authService } from './services/authService';
-import { Category, NavRoute, SolvedQuestionRecord, Topic, UserProgress } from './types';
+import {
+  Category,
+  NavRoute,
+  SolvedQuestionRecord,
+  StudyPlanDay,
+  Topic,
+  UserProgress,
+} from './types';
 
 export default function App() {
-  const [user, setUser] = useState<UserProgress | null>(() => authService.getCurrentUser());
+  const [user, setUser] = useState<UserProgress | null>(null);
+  const [authReady, setAuthReady] = useState(false);
+  const [fatalError, setFatalError] = useState<Error | null>(null);
+
   const [activeRoute, setActiveRoute] = useState<NavRoute>('dashboard');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
@@ -19,11 +30,31 @@ export default function App() {
   // Theory navigation state
   const [selectedTopicId, setSelectedTopicId] = useState<string | null>(null);
   const [theoryCategory, setTheoryCategory] = useState<Category | 'all'>('all');
+  const [theoryViewMode, setTheoryViewMode] = useState<TheoryViewMode>('topics');
 
   // Training navigation state
   const [trainingCategory, setTrainingCategory] = useState<Category | 'all'>('all');
   const [trainingTopicId, setTrainingTopicId] = useState<string | 'all'>('all');
   const [initialQuestionId, setInitialQuestionId] = useState<string | null>(null);
+
+  if (fatalError) {
+    throw fatalError;
+  }
+
+  // Subscribe to Firebase Cloud Auth or Local Guest fallback
+  useEffect(() => {
+    const unsubscribe = authService.subscribeAuth(
+      (resolvedUser) => {
+        setUser(resolvedUser);
+        setAuthReady(true);
+      },
+      (err) => {
+        setFatalError(err);
+        setAuthReady(true);
+      }
+    );
+    return unsubscribe;
+  }, []);
 
   // Global Cmd+K / Ctrl+K shortcut
   useEffect(() => {
@@ -38,8 +69,21 @@ export default function App() {
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [user]);
 
-  const handleLogout = () => {
-    authService.logout();
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, [activeRoute, selectedTopicId]);
+
+  const runMutation = async (fn: () => Promise<UserProgress>) => {
+    try {
+      const updated = await fn();
+      setUser(updated);
+    } catch (err) {
+      setFatalError(err instanceof Error ? err : new Error(String(err)));
+    }
+  };
+
+  const handleLogout = async () => {
+    await authService.logout();
     setUser(null);
     setActiveRoute('dashboard');
     setSelectedTopicId(null);
@@ -47,14 +91,12 @@ export default function App() {
 
   const handleToggleCompleted = (topicId: string) => {
     if (!user) return;
-    const updated = authService.toggleTopicCompleted(user.email, topicId);
-    if (updated) setUser(updated);
+    void runMutation(() => authService.toggleTopicCompleted(user, topicId));
   };
 
   const handleToggleWeak = (topicId: string) => {
     if (!user) return;
-    const updated = authService.toggleTopicWeak(user.email, topicId);
-    if (updated) setUser(updated);
+    void runMutation(() => authService.toggleTopicWeak(user, topicId));
   };
 
   const handleSaveAttempt = (
@@ -63,35 +105,42 @@ export default function App() {
     relatedTopicId: string
   ) => {
     if (!user) return;
-    const updated = authService.saveQuestionAttempt(
-      user.email,
-      questionId,
-      record,
-      relatedTopicId
+    void runMutation(() =>
+      authService.saveQuestionAttempt(user, questionId, record, relatedTopicId)
     );
-    if (updated) setUser(updated);
   };
 
   const handleResetProgress = () => {
     if (!user) return;
-    const fresh = authService.resetProgress(user.email);
-    setUser(fresh);
+    void runMutation(() => authService.resetProgress(user));
   };
 
   const handleSelectStartTrack = (category: Category) => {
     if (!user) return;
-    const updated = authService.setStartTrack(user.email, category);
-    if (updated) setUser(updated);
+    void runMutation(() => authService.setStartTrack(user, category));
+  };
+
+  const handleSaveStudyPlanDay = async (day: StudyPlanDay) => {
+    if (!user) return;
+    await runMutation(() => authService.saveStudyPlanDay(user, day));
   };
 
   const handleOpenTopic = (topicId: string) => {
+    setTheoryViewMode('topics');
     setSelectedTopicId(topicId);
     setActiveRoute('theory');
   };
 
   const handleOpenCategoryTheory = (category: Category) => {
+    setTheoryViewMode('topics');
     setTheoryCategory(category);
     setSelectedTopicId(null);
+    setActiveRoute('theory');
+  };
+
+  const handleOpenChecklist = () => {
+    setSelectedTopicId(null);
+    setTheoryViewMode('checklist');
     setActiveRoute('theory');
   };
 
@@ -119,19 +168,34 @@ export default function App() {
     setInitialQuestionId(null);
   }, []);
 
+  if (!authReady) {
+    return (
+      <div className="min-h-screen bg-[#F7F3EA] text-[#241E18] flex flex-col items-center justify-center px-4">
+        <div className="flex items-center gap-3 px-5 py-3.5 rounded-xl bg-[#FFFDF8] border border-[#E2D9C8] shadow-sm">
+          <Loader2 className="w-4 h-4 text-[#B85021] animate-spin" />
+          <span className="text-xs font-medium text-[#5B5146]">
+            Lernbereich &amp; Cloud-Synchronisation werden geladen...
+          </span>
+        </div>
+      </div>
+    );
+  }
+
   if (!user) {
     return <AuthScreen onAuthenticated={(loggedInUser) => setUser(loggedInUser)} />;
   }
 
   return (
-    <div className="min-h-screen bg-[#08090A] text-[#F7F8F8] flex flex-col lg:flex-row">
-      {/* Sidebar */}
+    <div className="min-h-screen bg-[#F7F3EA] text-[#241E18] flex flex-col">
+      {/* Sticky Top Navigation Bar */}
       <Sidebar
         activeRoute={activeRoute}
         onNavigate={(route) => {
           setActiveRoute(route);
           if (route !== 'theory') {
             setSelectedTopicId(null);
+          } else {
+            setTheoryViewMode('topics');
           }
           if (route === 'training') {
             setTrainingTopicId('all');
@@ -139,46 +203,28 @@ export default function App() {
         }}
         onOpenSearch={() => setSearchOpen(true)}
         user={user}
-        onLogout={handleLogout}
+        onLogout={() => {
+          void handleLogout();
+        }}
         mobileOpen={mobileMenuOpen}
+        onToggleMobile={() => setMobileMenuOpen((prev) => !prev)}
         onCloseMobile={() => setMobileMenuOpen(false)}
       />
 
-      {/* Mobile Header Bar */}
-      <div className="lg:hidden sticky top-0 z-20 bg-[#121316]/95 backdrop-blur-xs border-b border-[#222327] px-4 py-3 flex items-center justify-between gap-3">
-        <button
-          type="button"
-          onClick={() => setMobileMenuOpen(true)}
-          aria-label="Menü öffnen"
-          className="p-2 -ml-1 rounded-lg text-[#F7F8F8] hover:bg-[#1A1C21]"
-        >
-          <Menu className="w-5 h-5" />
-        </button>
-
-        <div className="flex items-center gap-2 font-mono text-xs font-semibold text-[#F7F8F8]">
-          <Terminal className="w-3.5 h-3.5 text-[#5E6AD2]" />
-          <span>ABI27 // MATHE-LK</span>
-        </div>
-
-        <button
-          type="button"
-          onClick={() => setSearchOpen(true)}
-          aria-label="Schnellsuche öffnen"
-          className="p-2 -mr-1 rounded-lg text-[#8A8F98] hover:text-[#F7F8F8] hover:bg-[#1A1C21]"
-        >
-          <Search className="w-4 h-4" />
-        </button>
-      </div>
-
       {/* Main Content Area */}
-      <main className="flex-1 lg:pl-64 min-w-0">
-        <div className="max-w-5xl mx-auto p-5 sm:p-8">
+      <main className="flex-1 w-full">
+        <div
+          key={`${activeRoute}-${activeRoute === 'theory' ? theoryViewMode : ''}`}
+          className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 animate-view-enter"
+        >
           {activeRoute === 'dashboard' && (
             <DashboardView
               user={user}
               onSelectStartTrack={handleSelectStartTrack}
               onOpenTopic={handleOpenTopic}
               onOpenCategoryTheory={handleOpenCategoryTheory}
+              onOpenChecklist={handleOpenChecklist}
+              onNavigatePlan={() => setActiveRoute('plan')}
               onNavigateTraining={() => {
                 setTrainingCategory('all');
                 setTrainingTopicId('all');
@@ -192,6 +238,8 @@ export default function App() {
             <TheoryView
               user={user}
               selectedTopicId={selectedTopicId}
+              viewMode={theoryViewMode}
+              onViewModeChange={setTheoryViewMode}
               categoryFilter={theoryCategory}
               onCategoryFilterChange={setTheoryCategory}
               onSelectTopic={setSelectedTopicId}
@@ -199,6 +247,14 @@ export default function App() {
               onToggleWeak={handleToggleWeak}
               onSaveAttempt={handleSaveAttempt}
               onStartTopicTraining={handleStartTopicTraining}
+            />
+          )}
+
+          {activeRoute === 'plan' && (
+            <StudyPlanView
+              user={user}
+              onSaveStudyPlanDay={handleSaveStudyPlanDay}
+              onOpenTopic={handleOpenTopic}
             />
           )}
 

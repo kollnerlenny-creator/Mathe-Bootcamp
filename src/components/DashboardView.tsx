@@ -4,15 +4,19 @@ import {
   ArrowRight,
   BookOpen,
   Calendar,
+  CalendarDays,
   CheckCircle2,
   Compass,
   Dumbbell,
   Flame,
+  ListChecks,
   Target,
   TrendingUp,
 } from 'lucide-react';
+import { CHECKLIST_ITEMS } from '../data/checklist';
 import { QUESTIONS } from '../data/questions';
 import { TOPICS } from '../data/topics';
+import { getTodayIsoDate } from '../services/authService';
 import { Category, UserProgress } from '../types';
 import {
   CATEGORY_LABELS,
@@ -26,6 +30,8 @@ interface DashboardViewProps {
   onSelectStartTrack: (category: Category) => void;
   onOpenTopic: (topicId: string) => void;
   onOpenCategoryTheory: (category: Category) => void;
+  onOpenChecklist: () => void;
+  onNavigatePlan: () => void;
   onNavigateTraining: () => void;
   onNavigateAnalytics: () => void;
 }
@@ -34,7 +40,7 @@ const CATEGORIES: { id: Category; title: string; subtitle: string }[] = [
   {
     id: 'analysis',
     title: 'Analysis',
-    subtitle: 'Grenzwerte, Kurvendiskussion, e/ln, Wachstum, Integrale, Rotation & Scharen',
+    subtitle: 'Grenzwerte, Kurvendiskussion, e/ln/sin, Wachstum, Integrale, Rotation & Scharen',
   },
   {
     id: 'geometrie',
@@ -53,12 +59,19 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
   onSelectStartTrack,
   onOpenTopic,
   onOpenCategoryTheory,
+  onOpenChecklist,
+  onNavigatePlan,
   onNavigateTraining,
   onNavigateAnalytics,
 }) => {
   const daysRemaining = getDaysUntilAbitur2027();
-  const displayName = getDisplayNameFromEmail(user.email);
+  const displayName = user.displayName?.trim() || getDisplayNameFromEmail(user.email);
   const activeStartTrack: Category = user.startTrack ?? 'analysis';
+  const todayIso = getTodayIsoDate();
+  const todayPlan = user.studyPlan[todayIso];
+  const todayTopics = (todayPlan?.topicIds ?? [])
+    .map((id) => TOPICS.find((t) => t.id === id))
+    .filter((t): t is NonNullable<typeof t> => Boolean(t));
 
   const totalTopics = TOPICS.length;
   const completedCount = user.completedTopics.length;
@@ -67,6 +80,10 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
   const solvedCount = solvedEntries.length;
   const correctCount = solvedEntries.filter((q) => q.correct).length;
   const accuracyPercent = solvedCount > 0 ? Math.round((correctCount / solvedCount) * 100) : 0;
+
+  const coveredChecklistCount = CHECKLIST_ITEMS.filter((item) =>
+    user.completedTopics.includes(item.topicId)
+  ).length;
 
   // Gesamtfortschritt: 50% Theorie + 50% Training
   const theoryRatio = totalTopics > 0 ? completedCount / totalTopics : 0;
@@ -92,100 +109,111 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
   return (
     <div className="space-y-8">
       {/* Header */}
-      <header className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-6 border-b border-[#222327]">
+      <header className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-6 border-b border-[#E2D9C8]">
         <div>
-          <p className="text-xs font-mono text-[#8A8F98] mb-1.5">
+          <p className="text-xs font-mono text-[#837769] mb-1.5">
             Sachsen · Leistungskurs Mathematik · Komplett-Vorbereitung
           </p>
-          <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-[#F7F8F8]">
+          <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-[#241E18]">
             Willkommen zurück, {displayName}
           </h1>
         </div>
 
-        <div className="flex flex-wrap items-center gap-3">
-          <div className="flex items-center gap-2 px-3 py-2 rounded-lg bg-[#121316] border border-[#222327]">
-            <Calendar className="w-4 h-4 text-[#5E6AD2] shrink-0" />
+        <div className="flex flex-wrap items-center gap-2.5">
+          <div className="flex items-center gap-2 px-3 py-2 rounded-lg bg-[#FFFDF8] border border-[#E2D9C8]">
+            <Calendar className="w-4 h-4 text-[#B85021] shrink-0" />
             <div className="text-xs">
-              <span className="text-[#8A8F98]">Abitur Mai 2027: </span>
-              <span className="font-mono font-medium text-[#F7F8F8] tabular-nums">
+              <span className="text-[#837769]">Abitur Mai 2027: </span>
+              <span className="font-mono font-semibold text-[#241E18] tabular-nums">
                 {daysRemaining} Tage
               </span>
             </div>
           </div>
 
-          <div className="flex items-center gap-2 px-3 py-2 rounded-lg bg-[#121316] border border-[#222327]">
-            <Flame className="w-4 h-4 text-[#F2C94C] shrink-0" />
-            <span className="font-mono text-xs font-medium text-[#F7F8F8] tabular-nums">
+          <div className="flex items-center gap-2 px-3 py-2 rounded-lg bg-[#FFFDF8] border border-[#E2D9C8]">
+            <Flame className="w-4 h-4 text-[#B4690E] shrink-0" />
+            <span className="font-mono text-xs font-semibold text-[#241E18] tabular-nums">
               {user.streakDays} {user.streakDays === 1 ? 'Tag' : 'Tage'} Streak
             </span>
           </div>
+
+          <button
+            type="button"
+            onClick={onOpenChecklist}
+            className="inline-flex items-center gap-2 px-3 py-2 rounded-lg bg-[#FDF1E9] hover:bg-[#FAE4D6] border border-[#F0C9B5] text-xs font-semibold text-[#B85021] transition-colors whitespace-nowrap cursor-pointer"
+          >
+            <ListChecks className="w-4 h-4 shrink-0" />
+            <span>
+              Sek-II Checkliste ({coveredChecklistCount}/{CHECKLIST_ITEMS.length})
+            </span>
+          </button>
         </div>
       </header>
 
       {/* KPI-Karten (4er Grid) */}
       <section aria-label="Kennzahlen" className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
-        <div className="bg-[#121316] border border-[#222327] rounded-xl p-5">
+        <div className="bg-[#FFFDF8] border border-[#E2D9C8] rounded-xl p-5 transition-colors hover:border-[#D0C3AD]">
           <div className="flex items-center justify-between mb-3">
-            <span className="text-xs font-medium text-[#8A8F98]">Gesamtfortschritt</span>
-            <TrendingUp className="w-4 h-4 text-[#5E6AD2]" />
+            <span className="text-xs font-medium text-[#837769]">Gesamtfortschritt</span>
+            <TrendingUp className="w-4 h-4 text-[#B85021]" />
           </div>
-          <div className="font-mono text-2xl font-semibold text-[#F7F8F8] tabular-nums mb-2">
+          <div className="font-mono text-2xl font-semibold text-[#241E18] tabular-nums mb-2">
             {overallPercent}%
           </div>
-          <div className="w-full h-1.5 rounded-full bg-[#08090A] overflow-hidden">
+          <div className="w-full h-1.5 rounded-full bg-[#ECE4D6] overflow-hidden">
             <div
-              className="h-full bg-[#5E6AD2] transition-all duration-300"
+              className="h-full bg-[#B85021] transition-all duration-300"
               style={{ width: `${overallPercent}%` }}
             />
           </div>
-          <p className="mt-2 text-[11px] text-[#8A8F98]">Theorie & Training kombiniert</p>
+          <p className="mt-2 text-[11px] text-[#837769]">Theorie & Training kombiniert</p>
         </div>
 
-        <div className="bg-[#121316] border border-[#222327] rounded-xl p-5">
+        <div className="bg-[#FFFDF8] border border-[#E2D9C8] rounded-xl p-5 transition-colors hover:border-[#D0C3AD]">
           <div className="flex items-center justify-between mb-3">
-            <span className="text-xs font-medium text-[#8A8F98]">Gelesene Theorie-Kapitel</span>
-            <BookOpen className="w-4 h-4 text-[#26B562]" />
+            <span className="text-xs font-medium text-[#837769]">Gemeisterte Kapitel</span>
+            <BookOpen className="w-4 h-4 text-[#26734D]" />
           </div>
-          <div className="font-mono text-2xl font-semibold text-[#F7F8F8] tabular-nums mb-2">
-            {completedCount} <span className="text-sm text-[#8A8F98] font-normal">/ {totalTopics}</span>
+          <div className="font-mono text-2xl font-semibold text-[#241E18] tabular-nums mb-2">
+            {completedCount} <span className="text-sm text-[#837769] font-normal">/ {totalTopics}</span>
           </div>
-          <p className="text-[11px] text-[#8A8F98]">
+          <p className="text-[11px] text-[#837769]">
             {totalTopics - completedCount === 0
               ? 'Alle LK-Pflichtkapitel gemeistert'
               : `Noch ${totalTopics - completedCount} Kapitel offen`}
           </p>
         </div>
 
-        <div className="bg-[#121316] border border-[#222327] rounded-xl p-5">
+        <div className="bg-[#FFFDF8] border border-[#E2D9C8] rounded-xl p-5 transition-colors hover:border-[#D0C3AD]">
           <div className="flex items-center justify-between mb-3">
-            <span className="text-xs font-medium text-[#8A8F98]">Gelöste LK-Übungen</span>
-            <Target className="w-4 h-4 text-[#26B562]" />
+            <span className="text-xs font-medium text-[#837769]">Gelöste LK-Übungen</span>
+            <Target className="w-4 h-4 text-[#26734D]" />
           </div>
-          <div className="font-mono text-2xl font-semibold text-[#F7F8F8] tabular-nums mb-2">
-            {correctCount} <span className="text-sm text-[#8A8F98] font-normal">/ {totalQuestions}</span>
+          <div className="font-mono text-2xl font-semibold text-[#241E18] tabular-nums mb-2">
+            {correctCount} <span className="text-sm text-[#837769] font-normal">/ {totalQuestions}</span>
           </div>
-          <p className="text-[11px] text-[#8A8F98] tabular-nums">
+          <p className="text-[11px] text-[#837769] tabular-nums">
             {solvedCount > 0
               ? `Quote: ${accuracyPercent}% (${solvedCount} bearbeitet)`
-              : '2 Übungen pro Teilthema verfügbar'}
+              : 'Direkt-Übungen pro Teilthema'}
           </p>
         </div>
 
         <button
           type="button"
           onClick={onNavigateAnalytics}
-          className="text-left bg-[#121316] hover:bg-[#1A1C21] border border-[#222327] rounded-xl p-5 transition-colors cursor-pointer"
+          className="text-left bg-[#FFFDF8] hover:bg-[#F3EDE2] border border-[#E2D9C8] hover:border-[#D0C3AD] rounded-xl p-5 transition-colors cursor-pointer"
         >
           <div className="flex items-center justify-between mb-3">
-            <span className="text-xs font-medium text-[#8A8F98]">Offene Schwachstellen</span>
+            <span className="text-xs font-medium text-[#837769]">Offene Schwachstellen</span>
             <AlertTriangle
-              className={`w-4 h-4 ${user.weakTopics.length > 0 ? 'text-[#F2C94C]' : 'text-[#4A4C52]'}`}
+              className={`w-4 h-4 ${user.weakTopics.length > 0 ? 'text-[#B4690E]' : 'text-[#C5B9A5]'}`}
             />
           </div>
-          <div className="font-mono text-2xl font-semibold text-[#F7F8F8] tabular-nums mb-2">
+          <div className="font-mono text-2xl font-semibold text-[#241E18] tabular-nums mb-2">
             {user.weakTopics.length}
           </div>
-          <p className="text-[11px] text-[#8A8F98]">
+          <p className="text-[11px] text-[#837769]">
             {user.weakTopics.length > 0
               ? 'Klicken zum gezielten Wiederholen'
               : 'Aktuell keine Markierungen'}
@@ -193,20 +221,89 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
         </button>
       </section>
 
+      {/* Heute im Lernplan */}
+      <section aria-label="Heute im Lernplan" className="bg-[#FFFDF8] border border-[#E2D9C8] rounded-xl overflow-hidden">
+        <div className="px-5 py-3.5 bg-[#F3EDE2] border-b border-[#E2D9C8] flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-2 text-xs font-semibold text-[#241E18]">
+            <CalendarDays className="w-4 h-4 text-[#B85021]" />
+            <span>Heute im Lernplan</span>
+          </div>
+          <button
+            type="button"
+            onClick={onNavigatePlan}
+            className="text-xs font-medium text-[#B85021] hover:text-[#9C4118] transition-colors flex items-center gap-1 cursor-pointer group"
+          >
+            <span>Monatskalender öffnen</span>
+            <ArrowRight className="w-3.5 h-3.5 transition-transform duration-150 group-hover:translate-x-0.5" />
+          </button>
+        </div>
+
+        {todayTopics.length === 0 ? (
+          <div className="p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <p className="text-xs text-[#5B5146]">
+              {todayPlan?.note?.trim()
+                ? `Tagesnotiz: „${todayPlan.note}“ — noch keine Kapitel verknüpft.`
+                : 'Für heute sind noch keine Themen im Monatskalender eingetragen.'}
+            </p>
+            <button
+              type="button"
+              onClick={onNavigatePlan}
+              className="px-3.5 py-2 rounded-lg bg-[#FDF1E9] hover:bg-[#FAE4D6] border border-[#F0C9B5] text-xs font-semibold text-[#B85021] whitespace-nowrap shrink-0 cursor-pointer"
+            >
+              Tag im Lernplan planen
+            </button>
+          </div>
+        ) : (
+          <div className="divide-y divide-[#E2D9C8]">
+            {todayTopics.map((topic) => {
+              const doneToday = todayPlan?.completedTopicIds.includes(topic.id) ?? false;
+              return (
+                <button
+                  key={topic.id}
+                  type="button"
+                  onClick={() => onOpenTopic(topic.id)}
+                  className="w-full px-5 py-3 flex items-center justify-between gap-4 text-left hover:bg-[#EFE8DA]/60 transition-colors cursor-pointer group"
+                >
+                  <div className="flex items-center gap-3 min-w-0">
+                    <span
+                      className={`font-mono text-[11px] font-semibold px-2 py-0.5 rounded border shrink-0 ${
+                        doneToday
+                          ? 'bg-[#EEF7F1] border-[#B8DFC7] text-[#26734D]'
+                          : 'bg-[#FDF1E9] border-[#F0C9B5] text-[#B85021]'
+                      }`}
+                    >
+                      {topic.code}
+                    </span>
+                    <span
+                      className={`text-xs sm:text-sm font-medium truncate ${
+                        doneToday ? 'text-[#837769] line-through' : 'text-[#241E18]'
+                      }`}
+                    >
+                      {topic.title}
+                    </span>
+                  </div>
+                  <ArrowRight className="w-4 h-4 text-[#837769] group-hover:text-[#B85021] group-hover:translate-x-0.5 transition-all duration-150 shrink-0" />
+                </button>
+              );
+            })}
+          </div>
+        )}
+      </section>
+
       {/* Start-Teilgebiet wählen & strukturierter Lernpfad */}
       <section aria-label="Start-Teilgebiet und Lernpfad" className="space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
-            <div className="flex items-center gap-2 text-xs font-mono text-[#5E6AD2] mb-1">
+            <div className="flex items-center gap-2 text-xs font-mono text-[#B85021] font-medium mb-1">
               <Compass className="w-3.5 h-3.5" />
               <span>Dein persönlicher Abi-Einstieg</span>
             </div>
-            <h2 className="text-base font-semibold tracking-tight text-[#F7F8F8]">
+            <h2 className="text-base font-semibold tracking-tight text-[#241E18]">
               Start-Teilgebiet wählen & Teilthemen abarbeiten
             </h2>
           </div>
 
-          <div className="flex items-center gap-1 p-1 rounded-lg bg-[#121316] border border-[#222327] overflow-x-auto">
+          <div className="flex items-center gap-1 p-1 rounded-lg bg-[#ECE4D6] border border-[#E2D9C8] overflow-x-auto">
             {CATEGORIES.map((cat) => {
               const isSelected = activeStartTrack === cat.id;
               return (
@@ -216,8 +313,8 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                   onClick={() => onSelectStartTrack(cat.id)}
                   className={`px-3 py-1.5 rounded-md text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                     isSelected
-                      ? 'bg-[#5E6AD2] text-[#F7F8F8]'
-                      : 'text-[#8A8F98] hover:text-[#F7F8F8]'
+                      ? 'bg-[#B85021] text-[#FFFDF8] shadow-2xs'
+                      : 'text-[#5B5146] hover:text-[#241E18]'
                   }`}
                 >
                   {cat.id === 'geometrie' ? 'Geometrie' : cat.title}
@@ -227,26 +324,26 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           </div>
         </div>
 
-        <div className="bg-[#121316] border border-[#222327] rounded-xl overflow-hidden">
-          <div className="px-5 py-3.5 bg-[#08090A]/50 border-b border-[#222327] flex flex-wrap items-center justify-between gap-2">
-            <div className="text-xs text-[#8A8F98]">
+        <div className="bg-[#FFFDF8] border border-[#E2D9C8] rounded-xl overflow-hidden">
+          <div className="px-5 py-3.5 bg-[#F3EDE2] border-b border-[#E2D9C8] flex flex-wrap items-center justify-between gap-2">
+            <div className="text-xs text-[#5B5146]">
               Aktiver Startpfad:{' '}
-              <span className="text-[#F7F8F8] font-medium">
+              <span className="text-[#241E18] font-semibold">
                 {CATEGORY_LABELS[activeStartTrack]}
               </span>{' '}
-              — jedes Kapitel enthält alle LK-Formeln + 2 direkte Übungen danach.
+              — jedes Kapitel enthält alle LK-Formeln + direkte Übungen danach.
             </div>
             <button
               type="button"
               onClick={() => onOpenCategoryTheory(activeStartTrack)}
-              className="text-xs font-medium text-[#5E6AD2] hover:text-[#F7F8F8] transition-colors flex items-center gap-1 whitespace-nowrap cursor-pointer"
+              className="text-xs font-medium text-[#B85021] hover:text-[#9C4118] transition-colors flex items-center gap-1 whitespace-nowrap cursor-pointer group"
             >
               <span>Alle {startTrackTopics.length} Kapitel öffnen</span>
-              <ArrowRight className="w-3.5 h-3.5" />
+              <ArrowRight className="w-3.5 h-3.5 transition-transform duration-150 group-hover:translate-x-0.5" />
             </button>
           </div>
 
-          <div className="divide-y divide-[#222327]">
+          <div className="divide-y divide-[#E2D9C8]">
             {startTrackTopics.map((topic, idx) => {
               const isDone = user.completedTopics.includes(topic.id);
               const isWeak = user.weakTopics.includes(topic.id);
@@ -260,22 +357,22 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                   key={topic.id}
                   type="button"
                   onClick={() => onOpenTopic(topic.id)}
-                  className="w-full px-5 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-left hover:bg-[#1A1C21] transition-colors cursor-pointer"
+                  className="w-full px-5 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-left hover:bg-[#EFE8DA]/60 transition-colors cursor-pointer group"
                 >
                   <div className="flex items-start sm:items-center gap-3.5 min-w-0">
                     <span
                       className={`font-mono text-xs w-6 h-6 rounded-md flex items-center justify-center shrink-0 border tabular-nums ${
                         isDone
-                          ? 'bg-[#26B562]/15 border-[#26B562]/40 text-[#26B562]'
-                          : 'bg-[#08090A] border-[#222327] text-[#8A8F98]'
+                          ? 'bg-[#EEF7F1] border-[#B8DFC7] text-[#26734D]'
+                          : 'bg-[#F3EDE2] border-[#E2D9C8] text-[#837769]'
                       }`}
                     >
                       {String(idx + 1).padStart(2, '0')}
                     </span>
 
                     <div className="min-w-0">
-                      <div className="flex flex-wrap items-center gap-2 text-[11px] text-[#8A8F98] mb-0.5">
-                        <span className="font-mono text-[#5E6AD2]">{topic.code}</span>
+                      <div className="flex flex-wrap items-center gap-2 text-[11px] text-[#837769] mb-0.5">
+                        <span className="font-mono font-semibold text-[#B85021]">{topic.code}</span>
                         <span aria-hidden="true">·</span>
                         <span>{LEVEL_TITLES[topic.level]}</span>
                         <span aria-hidden="true">·</span>
@@ -283,11 +380,11 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                         {isWeak && (
                           <>
                             <span aria-hidden="true">·</span>
-                            <span className="text-[#F2C94C] font-medium">Wiederholen</span>
+                            <span className="text-[#B4690E] font-semibold">Wiederholen</span>
                           </>
                         )}
                       </div>
-                      <div className="text-sm font-medium text-[#F7F8F8] truncate">
+                      <div className="text-sm font-medium text-[#241E18] truncate">
                         {topic.title}
                       </div>
                     </div>
@@ -295,21 +392,21 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
 
                   <div className="flex items-center gap-3 shrink-0 pl-9 sm:pl-0">
                     <span
-                      className={`inline-flex items-center gap-1.5 font-mono text-[11px] px-2.5 py-1 rounded-md border tabular-nums ${
+                      className={`inline-flex items-center gap-1.5 font-mono text-[11px] tabular-nums ${
                         topicSolvedCorrect === topicQuestions.length && topicQuestions.length > 0
-                          ? 'bg-[#26B562]/10 border-[#26B562]/30 text-[#26B562]'
-                          : 'bg-[#08090A] border-[#222327] text-[#8A8F98]'
+                          ? 'text-[#26734D] font-semibold'
+                          : 'text-[#837769]'
                       }`}
                     >
-                      <Dumbbell className="w-3 h-3" />
+                      <Dumbbell className="w-3.5 h-3.5" />
                       <span>
                         {topicSolvedCorrect}/{topicQuestions.length} Übungen
                       </span>
                     </span>
 
-                    <span className="inline-flex items-center gap-1 text-xs font-medium text-[#5E6AD2] whitespace-nowrap">
+                    <span className="inline-flex items-center gap-1 text-xs font-medium text-[#B85021] whitespace-nowrap">
                       <span>Theorie & Üben</span>
-                      <ArrowRight className="w-3.5 h-3.5" />
+                      <ArrowRight className="w-3.5 h-3.5 transition-transform duration-150 group-hover:translate-x-0.5" />
                     </span>
                   </div>
                 </button>
@@ -322,16 +419,16 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
       {/* Kategorie-Fortschritt (3 große Karten) */}
       <section aria-label="Lernbereiche">
         <div className="flex items-center justify-between mb-4">
-          <h2 className="text-base font-semibold tracking-tight text-[#F7F8F8]">
+          <h2 className="text-base font-semibold tracking-tight text-[#241E18]">
             Alle 3 Prüfungsgebiete im Überblick
           </h2>
           <button
             type="button"
             onClick={onNavigateTraining}
-            className="text-xs font-medium text-[#5E6AD2] hover:text-[#F7F8F8] transition-colors flex items-center gap-1 whitespace-nowrap cursor-pointer"
+            className="text-xs font-medium text-[#B85021] hover:text-[#9C4118] transition-colors flex items-center gap-1 whitespace-nowrap cursor-pointer group"
           >
             <span>Zum Trainingscenter</span>
-            <ArrowRight className="w-3.5 h-3.5" />
+            <ArrowRight className="w-3.5 h-3.5 transition-transform duration-150 group-hover:translate-x-0.5" />
           </button>
         </div>
 
@@ -347,35 +444,37 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             return (
               <div
                 key={cat.id}
-                className={`bg-[#121316] border rounded-xl p-5 flex flex-col justify-between transition-colors ${
-                  isStart ? 'border-[#5E6AD2]/60' : 'border-[#222327]'
+                className={`bg-[#FFFDF8] border rounded-xl p-5 flex flex-col justify-between transition-colors ${
+                  isStart ? 'border-[#F0C9B5]' : 'border-[#E2D9C8] hover:border-[#D0C3AD]'
                 }`}
               >
                 <div>
                   <div className="flex items-center justify-between gap-2 mb-2">
                     <div className="flex items-center gap-2 min-w-0">
-                      <h3 className="text-sm font-semibold text-[#F7F8F8] truncate">{cat.title}</h3>
+                      <h3 className="text-sm font-semibold text-[#241E18] truncate">{cat.title}</h3>
                       {isStart && (
-                        <span className="font-mono text-[10px] text-[#5E6AD2] bg-[#5E6AD2]/10 border border-[#5E6AD2]/30 px-1.5 py-0.5 rounded shrink-0">
-                          Start
+                        <span className="font-mono text-[11px] font-semibold text-[#B85021] shrink-0">
+                          · Startpfad
                         </span>
                       )}
                     </div>
-                    <span className="font-mono text-xs text-[#8A8F98] tabular-nums shrink-0">
+                    <span className="font-mono text-xs text-[#837769] tabular-nums shrink-0">
                       {catDone}/{catTopics.length}
                     </span>
                   </div>
-                  <p className="text-xs text-[#8A8F98] leading-relaxed mb-5">{cat.subtitle}</p>
+                  <p className="text-xs text-[#5B5146] leading-relaxed mb-5">{cat.subtitle}</p>
                 </div>
 
                 <div className="space-y-3">
                   <div>
-                    <div className="flex items-center justify-between text-[11px] text-[#8A8F98] mb-1.5 tabular-nums">
-                      <span>Theorie ({catPct}%) · Übungen ({catSolved}/{catQuestions.length})</span>
+                    <div className="flex items-center justify-between text-[11px] text-[#837769] mb-1.5 tabular-nums">
+                      <span>
+                        Theorie ({catPct}%) · Übungen ({catSolved}/{catQuestions.length})
+                      </span>
                     </div>
-                    <div className="w-full h-1.5 rounded-full bg-[#08090A] overflow-hidden">
+                    <div className="w-full h-1.5 rounded-full bg-[#ECE4D6] overflow-hidden">
                       <div
-                        className="h-full bg-[#5E6AD2] transition-all duration-300"
+                        className="h-full bg-[#B85021] transition-all duration-300"
                         style={{ width: `${catPct}%` }}
                       />
                     </div>
@@ -385,16 +484,16 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                     <button
                       type="button"
                       onClick={() => onOpenCategoryTheory(cat.id)}
-                      className="flex-1 flex items-center justify-center gap-1.5 py-2 px-3 rounded-lg bg-[#1A1C21] hover:bg-[#222327] border border-[#222327] text-xs font-medium text-[#F7F8F8] transition-colors whitespace-nowrap cursor-pointer"
+                      className="flex-1 flex items-center justify-center gap-1.5 py-2 px-3 rounded-lg bg-[#F3EDE2] hover:bg-[#EFE8DA] border border-[#E2D9C8] text-xs font-medium text-[#241E18] transition-colors whitespace-nowrap cursor-pointer"
                     >
                       <span>Lernen</span>
-                      <ArrowRight className="w-3.5 h-3.5 text-[#5E6AD2]" />
+                      <ArrowRight className="w-3.5 h-3.5 text-[#B85021]" />
                     </button>
                     {!isStart && (
                       <button
                         type="button"
                         onClick={() => onSelectStartTrack(cat.id)}
-                        className="py-2 px-2.5 rounded-lg bg-[#08090A] hover:bg-[#1A1C21] border border-[#222327] text-[11px] font-medium text-[#8A8F98] hover:text-[#F7F8F8] transition-colors whitespace-nowrap cursor-pointer"
+                        className="py-2 px-2.5 rounded-lg bg-[#FFFDF8] hover:bg-[#F3EDE2] border border-[#E2D9C8] text-[11px] font-medium text-[#837769] hover:text-[#241E18] transition-colors whitespace-nowrap cursor-pointer"
                       >
                         Als Start
                       </button>
@@ -407,28 +506,28 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
         </div>
       </section>
 
-      {/* Zuletzt / Empfohlen (Start-Teilgebiet zuerst, vom niedrigsten offenen Level aufsteigend) */}
+      {/* Empfohlen als Nächstes */}
       <section aria-label="Empfohlene nächste Themen">
         <div className="flex items-center justify-between mb-4">
           <div>
-            <h2 className="text-base font-semibold tracking-tight text-[#F7F8F8]">
+            <h2 className="text-base font-semibold tracking-tight text-[#241E18]">
               Empfohlen als Nächstes
             </h2>
-            <p className="text-xs text-[#8A8F98] mt-0.5">
+            <p className="text-xs text-[#837769] mt-0.5">
               Priorisiert dein Startgebiet ({CATEGORY_LABELS[activeStartTrack]}) vom niedrigsten offenen Niveau (1 → 3)
             </p>
           </div>
         </div>
 
         {recommendedTopics.length === 0 ? (
-          <div className="bg-[#121316] border border-[#222327] rounded-xl p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="bg-[#FFFDF8] border border-[#E2D9C8] rounded-xl p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div className="flex items-center gap-3">
-              <CheckCircle2 className="w-5 h-5 text-[#26B562] shrink-0" />
+              <CheckCircle2 className="w-5 h-5 text-[#26734D] shrink-0" />
               <div>
-                <div className="text-sm font-medium text-[#F7F8F8]">
+                <div className="text-sm font-semibold text-[#241E18]">
                   Alle {totalTopics} LK-Theorie-Kapitel abgeschlossen
                 </div>
-                <div className="text-xs text-[#8A8F98]">
+                <div className="text-xs text-[#5B5146]">
                   Vertiefe dein Wissen jetzt im Trainingscenter mit allen {totalQuestions} Teil-A- und Teil-B-Aufgaben.
                 </div>
               </div>
@@ -436,13 +535,13 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             <button
               type="button"
               onClick={onNavigateTraining}
-              className="px-4 py-2 rounded-lg bg-[#5E6AD2] hover:bg-[#5E6AD2]/90 text-xs font-medium text-[#F7F8F8] whitespace-nowrap cursor-pointer"
+              className="px-4 py-2 rounded-lg bg-[#B85021] hover:bg-[#9C4118] text-xs font-medium text-[#FFFDF8] whitespace-nowrap cursor-pointer"
             >
               Training starten
             </button>
           </div>
         ) : (
-          <div className="bg-[#121316] border border-[#222327] rounded-xl divide-y divide-[#222327]">
+          <div className="bg-[#FFFDF8] border border-[#E2D9C8] rounded-xl divide-y divide-[#E2D9C8]">
             {recommendedTopics.map((topic) => {
               const isWeak = user.weakTopics.includes(topic.id);
               return (
@@ -450,11 +549,11 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                   key={topic.id}
                   type="button"
                   onClick={() => onOpenTopic(topic.id)}
-                  className="w-full px-5 py-4 flex items-center justify-between gap-4 text-left hover:bg-[#1A1C21] transition-colors first:rounded-t-xl last:rounded-b-xl cursor-pointer"
+                  className="w-full px-5 py-4 flex items-center justify-between gap-4 text-left hover:bg-[#EFE8DA]/60 transition-colors first:rounded-t-xl last:rounded-b-xl cursor-pointer group"
                 >
                   <div className="min-w-0 space-y-1">
-                    <div className="flex flex-wrap items-center gap-2 text-xs text-[#8A8F98]">
-                      <span className="font-mono text-[#5E6AD2]">{topic.code}</span>
+                    <div className="flex flex-wrap items-center gap-2 text-xs text-[#837769]">
+                      <span className="font-mono font-semibold text-[#B85021]">{topic.code}</span>
                       <span aria-hidden="true">·</span>
                       <span>{CATEGORY_LABELS[topic.category]}</span>
                       <span aria-hidden="true">·</span>
@@ -462,15 +561,15 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                       {isWeak && (
                         <>
                           <span aria-hidden="true">·</span>
-                          <span className="text-[#F2C94C] font-medium">Wiederholen</span>
+                          <span className="text-[#B4690E] font-semibold">Wiederholen</span>
                         </>
                       )}
                     </div>
-                    <div className="text-sm font-medium text-[#F7F8F8] truncate">
+                    <div className="text-sm font-medium text-[#241E18] truncate">
                       {topic.title}
                     </div>
                   </div>
-                  <ArrowRight className="w-4 h-4 text-[#8A8F98] shrink-0" />
+                  <ArrowRight className="w-4 h-4 text-[#837769] group-hover:text-[#B85021] group-hover:translate-x-0.5 transition-all duration-150 shrink-0" />
                 </button>
               );
             })}

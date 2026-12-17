@@ -57,21 +57,21 @@ export function getLevelStatusColor(level: DifficultyLevel): {
 } {
   if (level === 1) {
     return {
-      text: 'text-[#26B562]',
-      bg: 'bg-[#26B562]/10',
-      border: 'border-[#26B562]/25',
+      text: 'text-[#26734D]',
+      bg: 'bg-[#EEF7F1]',
+      border: 'border-[#B8DFC7]',
     };
   }
   if (level === 2) {
     return {
-      text: 'text-[#F2C94C]',
-      bg: 'bg-[#F2C94C]/10',
-      border: 'border-[#F2C94C]/25',
+      text: 'text-[#8A4F09]',
+      bg: 'bg-[#FDF5E6]',
+      border: 'border-[#F2D69B]',
     };
   }
   return {
-    text: 'text-[#5E6AD2]',
-    bg: 'bg-[#5E6AD2]/12',
-    border: 'border-[#5E6AD2]/30',
+    text: 'text-[#B85021]',
+    bg: 'bg-[#FDF1E9]',
+    border: 'border-[#F0C9B5]',
   };
 }

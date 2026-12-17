@@ -6,7 +6,7 @@ export type ExamPart = 'teil-a' | 'teil-b';
 
 export type ConfidenceRating = 'leicht' | 'mittel' | 'schwer';
 
-export type NavRoute = 'dashboard' | 'theory' | 'training' | 'analytics';
+export type NavRoute = 'dashboard' | 'theory' | 'plan' | 'training' | 'analytics';
 
 export interface TheorySection {
   heading: string;
@@ -95,8 +95,18 @@ export interface SolvedQuestionRecord {
   timestamp: number;
 }
 
+export interface StudyPlanDay {
+  date: string; // YYYY-MM-DD
+  topicIds: string[];
+  completedTopicIds: string[];
+  note?: string;
+}
+
 export interface UserProgress {
+  uid?: string;
   email: string;
+  displayName?: string;
+  isCloudAccount?: boolean;
   startTrack?: Category;
   streakDays: number;
   lastActiveDate: string;
@@ -104,6 +114,7 @@ export interface UserProgress {
   weakTopics: string[];
   solvedQuestions: Record<string, SolvedQuestionRecord>;
   studyMinutes: number;
+  studyPlan: Record<string, StudyPlanDay>;
 }
 
 export interface AuthResult {

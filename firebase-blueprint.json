@@ -1,0 +1,141 @@
+{
+  "entities": {
+    "UserProgress": {
+      "title": "UserProgress",
+      "description": "Persönlicher Lernstand, Streak, gelöste Aufgaben und Start-Teilgebiet eines Abiturienten",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Firebase Auth UID des Benutzers",
+          "maxLength": 128
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "E-Mail-Adresse des Benutzers (PII)",
+          "maxLength": 200
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Anzeigename aus dem Konto",
+          "maxLength": 120
+        },
+        "startTrack": {
+          "type": "string",
+          "enum": ["analysis", "geometrie", "stochastik"],
+          "description": "Gewähltes Einstiegs-Teilgebiet"
+        },
+        "streakDays": {
+          "type": "number",
+          "description": "Aktuelle Lernserie in Tagen"
+        },
+        "lastActiveDate": {
+          "type": "string",
+          "description": "Letztes Aktivitätsdatum im Format YYYY-MM-DD",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        "completedTopics": {
+          "type": "array",
+          "description": "Liste gemeisterter Themen-IDs (max. 30)"
+        },
+        "weakTopics": {
+          "type": "array",
+          "description": "Liste markierter Schwachstellen-IDs (max. 30)"
+        },
+        "solvedQuestions": {
+          "type": "object",
+          "description": "Map von Aufgaben-ID auf Bewertungsergebnis"
+        },
+        "studyMinutes": {
+          "type": "number",
+          "description": "Erfasste Trainingszeit in Minuten"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server-Zeitstempel der Kontoerstellung"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server-Zeitstempel der letzten Aktualisierung"
+        }
+      },
+      "required": [
+        "uid",
+        "email",
+        "streakDays",
+        "lastActiveDate",
+        "completedTopics",
+        "weakTopics",
+        "solvedQuestions",
+        "studyMinutes",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "StudyPlanDay": {
+      "title": "StudyPlanDay",
+      "description": "Tagesplanung im Monatskalender mit zugewiesenen LK-Themen, Erledigungsstatus und optionaler Notiz",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Firebase Auth UID des Besitzers",
+          "maxLength": 128
+        },
+        "date": {
+          "type": "string",
+          "description": "Kalenderdatum im Format YYYY-MM-DD",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        "topicIds": {
+          "type": "array",
+          "description": "Geplante Themen-IDs für diesen Kalendertag (max. 20)"
+        },
+        "completedTopicIds": {
+          "type": "array",
+          "description": "An diesem Tag abgehakte Themen-IDs (max. 20)"
+        },
+        "note": {
+          "type": "string",
+          "description": "Optionale Tagesnotiz",
+          "maxLength": 400
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server-Zeitstempel der Erstellung"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server-Zeitstempel der letzten Änderung"
+        }
+      },
+      "required": [
+        "uid",
+        "date",
+        "topicIds",
+        "completedTopicIds",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": {
+        "$ref": "#/entities/UserProgress"
+      },
+      "description": "Privates Nutzerprofil inkl. Lernstand, Streak und gelöster Aufgaben"
+    },
+    "/users/{userId}/studyPlan/{dateKey}": {
+      "schema": {
+        "$ref": "#/entities/StudyPlanDay"
+      },
+      "description": "Tagesspezifische Lernplan-Einträge im Monatskalender des Nutzers"
+    }
+  }
+}

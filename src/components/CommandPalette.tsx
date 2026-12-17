@@ -2,7 +2,12 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowRight, BookOpen, Dumbbell, Search, X } from 'lucide-react';
 import { QUESTIONS } from '../data/questions';
 import { TOPICS } from '../data/topics';
-import { CATEGORY_LABELS, EXAM_PART_LABELS, LEVEL_TITLES, TRAINING_LEVEL_TITLES } from '../utils/formatters';
+import {
+  CATEGORY_LABELS,
+  EXAM_PART_LABELS,
+  LEVEL_TITLES,
+  TRAINING_LEVEL_TITLES,
+} from '../utils/formatters';
 
 interface CommandPaletteProps {
   open: boolean;
@@ -112,42 +117,42 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-start justify-center pt-[12vh] px-4 bg-black/75 backdrop-blur-xs"
+      className="fixed inset-0 z-50 flex items-start justify-center pt-[12vh] px-4 bg-[#241E18]/35 backdrop-blur-xs"
       onClick={onClose}
       role="dialog"
       aria-modal="true"
       aria-label="Globale Schnellsuche"
     >
       <div
-        className="w-full max-w-xl bg-[#121316] border border-[#222327] rounded-xl overflow-hidden shadow-2xl"
+        className="w-full max-w-xl bg-[#FFFDF8] border border-[#E2D9C8] rounded-xl overflow-hidden shadow-xl animate-modal-enter"
         onClick={(e) => e.stopPropagation()}
         onKeyDown={handleKeyDown}
       >
         {/* Search Input */}
-        <div className="flex items-center gap-3 px-4 py-3.5 border-b border-[#222327]">
-          <Search className="w-4 h-4 text-[#8A8F98] shrink-0" />
+        <div className="flex items-center gap-3 px-4 py-3.5 border-b border-[#E2D9C8]">
+          <Search className="w-4 h-4 text-[#837769] shrink-0" />
           <input
             ref={inputRef}
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Suche nach Theorie-Themen, Formeln oder Übungsaufgaben..."
-            className="flex-1 bg-transparent text-sm text-[#F7F8F8] placeholder:text-[#4A4C52] focus:outline-none"
+            className="flex-1 bg-transparent text-sm text-[#241E18] placeholder:text-[#A79B8D] focus:outline-none"
           />
           <button
             type="button"
             onClick={onClose}
             aria-label="Suche schließen"
-            className="p-1 rounded text-[#8A8F98] hover:text-[#F7F8F8]"
+            className="p-1 rounded text-[#837769] hover:text-[#241E18] hover:bg-[#EFE8DA] transition-colors cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>
         </div>
 
         {/* Results */}
-        <div className="max-h-[380px] overflow-y-auto divide-y divide-[#222327]">
+        <div className="max-h-[380px] overflow-y-auto divide-y divide-[#F3EDE2]">
           {results.length === 0 ? (
-            <div className="px-4 py-8 text-center text-xs text-[#8A8F98]">
+            <div className="px-4 py-8 text-center text-xs text-[#837769]">
               Keine Treffer für „{query}“ gefunden.
             </div>
           ) : (
@@ -160,23 +165,27 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
                   onClick={() => handleChoose(entry)}
                   onMouseEnter={() => setActiveIndex(idx)}
                   className={`w-full px-4 py-3 flex items-center justify-between gap-3 text-left transition-colors cursor-pointer ${
-                    isSelected ? 'bg-[#1A1C21]' : 'hover:bg-[#1A1C21]/60'
+                    isSelected ? 'bg-[#FDF1E9]' : 'hover:bg-[#F3EDE2]'
                   }`}
                 >
                   <div className="flex items-center gap-3 min-w-0">
                     {entry.kind === 'topic' ? (
-                      <BookOpen className="w-4 h-4 text-[#5E6AD2] shrink-0" />
+                      <BookOpen className="w-4 h-4 text-[#B85021] shrink-0" />
                     ) : (
-                      <Dumbbell className="w-4 h-4 text-[#26B562] shrink-0" />
+                      <Dumbbell className="w-4 h-4 text-[#26734D] shrink-0" />
                     )}
                     <div className="min-w-0">
-                      <div className="text-xs font-medium text-[#F7F8F8] truncate">
+                      <div className="text-xs font-medium text-[#241E18] truncate">
                         {entry.title}
                       </div>
-                      <div className="text-[11px] text-[#8A8F98] truncate">{entry.meta}</div>
+                      <div className="text-[11px] text-[#837769] truncate">{entry.meta}</div>
                     </div>
                   </div>
-                  <ArrowRight className="w-3.5 h-3.5 text-[#8A8F98] shrink-0" />
+                  <ArrowRight
+                    className={`w-3.5 h-3.5 shrink-0 transition-transform duration-150 ${
+                      isSelected ? 'text-[#B85021] translate-x-0.5' : 'text-[#837769]'
+                    }`}
+                  />
                 </button>
               );
             })
@@ -184,15 +193,21 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
         </div>
 
         {/* Keyboard Hint Footer */}
-        <div className="px-4 py-2.5 bg-[#08090A] border-t border-[#222327] flex items-center justify-between text-[11px] text-[#8A8F98]">
+        <div className="px-4 py-2.5 bg-[#F3EDE2] border-t border-[#E2D9C8] flex items-center justify-between text-[11px] text-[#837769]">
           <span>
-            <kbd className="font-mono px-1 py-0.5 rounded bg-[#121316] border border-[#222327]">↑↓</kbd>{' '}
+            <kbd className="font-mono px-1 py-0.5 rounded bg-[#FFFDF8] border border-[#E2D9C8] text-[#241E18]">
+              ↑↓
+            </kbd>{' '}
             Navigieren ·{' '}
-            <kbd className="font-mono px-1 py-0.5 rounded bg-[#121316] border border-[#222327]">Enter</kbd>{' '}
+            <kbd className="font-mono px-1 py-0.5 rounded bg-[#FFFDF8] border border-[#E2D9C8] text-[#241E18]">
+              Enter
+            </kbd>{' '}
             Öffnen
           </span>
           <span>
-            <kbd className="font-mono px-1 py-0.5 rounded bg-[#121316] border border-[#222327]">Esc</kbd>{' '}
+            <kbd className="font-mono px-1 py-0.5 rounded bg-[#FFFDF8] border border-[#E2D9C8] text-[#241E18]">
+              Esc
+            </kbd>{' '}
             Schließen
           </span>
         </div>

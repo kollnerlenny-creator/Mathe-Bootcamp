@@ -20,6 +20,7 @@ export const TOPICS: Topic[] = [
         body:
           'Im Leistungskurs Sachsen werden Grenzwerte für $x \\to \\pm\\infty$ und an Definitionslücken $x_0$ systematisch untersucht. Eine Funktion $f$ heißt an $x_0$ stetig, wenn links- und rechtsseitiger Grenzwert mit dem Funktionswert $f(x_0)$ übereinstimmen; sie ist differenzierbar, wenn sie stetig ist und an $x_0$ kein Knick vorliegt (gleiche Steigung von links und rechts).',
         bullets: [
+          'Nullstellen-Werkzeugkasten: Ausklammern ($x$ vor die Klammer), $pq$-Formel ($x_{1,2} = -\\frac{p}{2} \\pm \\sqrt{(\\frac{p}{2})^2 - q}$), Substitution (z. B. $x^4 + px^2 + q = 0 \\Rightarrow z = x^2$) sowie Polynomdivision / Horner-Schema ab Grad 3.',
           'Mittlere Änderungsrate (Sekantensteigung) in $[a; b]$: $m_s = \\frac{f(b)-f(a)}{b-a}$.',
           'Lokale Änderungsrate (Tangentensteigung) an $x_0$: $f\'(x_0) = \\lim_{h\\to 0}\\frac{f(x_0+h)-f(x_0)}{h}$.',
           'Polstelle vs. hebbare Lücke bei $f(x)=\\frac{u(x)}{v(x)}$: $v(x_0)=0$ und $u(x_0)\\neq 0 \\Rightarrow$ Polstelle (senkrechte Asymptote $x=x_0$); $u(x_0)=0$ & $v(x_0)=0 \\Rightarrow$ Lücke möglich (Kürzen/Grenzwert prüfen).',
@@ -27,12 +28,13 @@ export const TOPICS: Topic[] = [
         ],
       },
       {
-        heading: 'Symmetrie, Monotonie, Extrema, Wendepunkte & Ränder',
+        heading: 'Symmetrie, Schnittwinkel, Monotonie, Extrema & Ränder',
         body:
-          'Neben Nullstellen ($f(x)=0$) und $y$-Achsenabschnitt $S_y(0\\mid f(0))$ unterscheidet man streng zwischen notwendiger und hinreichender Bedingung. Bei abgeschlossenen Intervallen $[a; b]$ müssen für globale Extrema stets auch die Randwerte $f(a)$ und $f(b)$ verglichen werden!',
+          'Neben Nullstellen ($f(x)=0$) und $y$-Achsenabschnitt $S_y(0\\mid f(0))$ unterscheidet man streng zwischen notwendiger und hinreichender Bedingung. Bei abgeschlossenen Intervallen $[a; b]$ müssen für globale Extrema stets auch die Randwerte $f(a)$ und $f(b)$ verglichen werden! Der Steigungswinkel an $x_0$ ergibt sich über $\\tan(\\alpha) = f\'(x_0)$.',
         bullets: [
           'Achsensymmetrie zur $y$-Achse: $f(-x) = f(x)$; Punktsymmetrie zum Ursprung: $f(-x) = -f(x)$ (Widerlegung oft direkt über asymmetrische Wertemenge, z. B. $y \\in [-3; 2[ \\implies$ nicht punktsymmetrisch!).',
           'Allgemeine Symmetrie: zur Achse $x=a$ gilt $f(a-x)=f(a+x)$; zum Punkt $P(a\\mid b)$ gilt $f(a-x)+f(a+x)=2b$.',
+          'Schnittwinkel: Mit der $x$-Achse $\\tan\\alpha = |f\'(x_0)|$ (mit der $y$-Achse $90^\\circ - \\alpha$); zwischen zwei Graphen am Schnittpunkt $x_S$: $\\tan\\gamma = \\left|\\frac{m_1 - m_2}{1 + m_1 m_2}\\right|$ mit $m_1 = f\'(x_S), m_2 = g\'(x_S)$ (für $m_1\\cdot m_2 = -1$ gilt $\\gamma = 90^\\circ$).',
           'Transformationen $h(x) = a\\cdot f(b(x-c)) + d$ & Wertemenge: Verschiebung um $c$ in $x$-Richtung lässt $W_f$ unverändert! Spiegelung an der $x$-Achse/Streckung ($a$) und $y$-Verschiebung ($d$) transformieren die Intervallgrenzen direkt (negatives $a$ kehrt Grenzen um).',
           'Monotonie: $f\'(x) > 0$ auf $I \\Rightarrow$ streng monoton steigend; $f\'(x) < 0 \\Rightarrow$ streng monoton fallend.',
           'Vorzeichenwechselkriterium (VZW): Falls $f\'\'(x_E)=0$ oder $f\'\'\'(x_W)=0$, entscheidet der VZW von $f\'$ bzw. $f\'\'$ über Extremum, Sattelpunkt oder Wendepunkt.',
@@ -41,12 +43,20 @@ export const TOPICS: Topic[] = [
     ],
     formulas: [
       {
+        label: 'pq-Formel & Nullstellenstrategien',
+        latex: 'x^2 + px + q = 0 \\implies x_{1,2} = -\\frac{p}{2} \\pm \\sqrt{\\left(\\frac{p}{2}\\right)^2 - q}, \\qquad x^4+px^2+q=0 \\; (z = x^2)',
+      },
+      {
         label: 'Differenzen- & Differentialquotient',
         latex: 'm_s = \\frac{f(b)-f(a)}{b-a}, \\qquad f\'(x_0) = \\lim_{h \\to 0} \\frac{f(x_0 + h) - f(x_0)}{h}',
       },
       {
         label: 'Tangenten- & Normalengleichung an P(x_0 | f(x_0))',
         latex: 't(x) = f\'(x_0)(x - x_0) + f(x_0), \\qquad n(x) = -\\frac{1}{f\'(x_0)}(x - x_0) + f(x_0) \\; (f\'(x_0)\\neq 0)',
+      },
+      {
+        label: 'Schnittwinkel mit Achsen & zwischen zwei Graphen',
+        latex: '\\tan\\alpha = |f\'(x_0)|, \\qquad \\tan\\gamma = \\left|\\frac{m_1 - m_2}{1 + m_1 m_2}\\right| \\quad (m_1 m_2 \\neq -1)',
       },
       {
         label: 'Stetigkeit an der Stelle x_0',
@@ -185,13 +195,13 @@ export const TOPICS: Topic[] = [
   {
     id: 'ana-3',
     code: 'ANA-03',
-    title: 'Exponential-, Logarithmusfunktionen & Wachstumsmodelle',
+    title: 'Exponential-, Logarithmus-, Sinusfunktionen & Wachstum',
     category: 'analysis',
     level: 2,
     levelLabel: 'Standard',
     examRelevance: 'Sehr hoch (Teil A & B)',
     summary:
-      'Alle Logarithmengesetze, Basiswechsel, Lösen von Exponentialgleichungen sowie unbeschränktes, beschränktes und logistisches Wachstum.',
+      'Alle Logarithmengesetze, Basiswechsel, Lösen von Exponentialgleichungen, allgemeine Sinus-/Kosinusfunktionen (Amplitude, Periode, Phase) sowie unbeschränktes, beschränktes und logistisches Wachstum.',
     sections: [
       {
         heading: 'Rechenregeln für e-Funktion & Logarithmus',
@@ -204,13 +214,14 @@ export const TOPICS: Topic[] = [
         ],
       },
       {
-        heading: 'Exponentielles, beschränktes & logistisches Wachstum',
+        heading: 'Wachstumsmodelle & Trigonometrische Funktionen (sin / cos)',
         body:
-          'In Teil-B-Sachaufgaben beschreibt $N(t) = N_0 e^{kt}$ unbeschränktes Wachstum ($k>0$) oder Zerfall ($k<0$). Nähert sich ein Bestand einer Sättigungsgrenze $S$, verwendet man beschränktes oder logistisches Wachstum.',
+          'In Teil-B-Sachaufgaben beschreibt $N(t) = N_0 e^{kt}$ unbeschränktes Wachstum ($k>0$) oder Zerfall ($k<0$). Periodische Vorgänge modelliert man über die allgemeine Sinusfunktion $f(x) = a\\sin(b(x - c)) + d$ im Bogenmaß.',
         bullets: [
-          'Exponentielles Wachstum: $N\'(t) = k \\cdot N(t)$ (Änderungsrate proportional zum Bestand).',
-          'Beschränktes Wachstum: $N(t) = S - (S - N_0) e^{-kt}$ mit Sättigungsgrenze $S$ ($N\'(t) = k(S - N(t))$).',
-          'Logistisches Wachstum: $N(t) = \\frac{S}{1 + c \\cdot e^{-k S t}}$ mit $c = \\frac{S - N_0}{N_0}$ und Wendepunkt (maximale Wachstumsrate) bei $N = \\frac{S}{2}$.',
+          'Exponentielles & beschränktes Wachstum: $N(t) = N_0 e^{kt}$ bzw. $N(t) = S - (S - N_0) e^{-kt}$ (Sättigung $S$).',
+          'Logistisches Wachstum: $N(t) = \\frac{S}{1 + c \\cdot e^{-k S t}}$ mit $c = \\frac{S - N_0}{N_0}$ und Wendepunkt (maximale Rate) bei $N = \\frac{S}{2}$.',
+          'Sinusfunktion $f(x) = a\\sin(b(x-c)) + d$: Amplitude $|a|$, Periodenlänge $T = \\frac{2\\pi}{|b|}$, Phasenverschiebung $c$ nach rechts, Mittellinie $d$.',
+          'Trigonometrische Ableitungen (Kettenregel): $(a\\sin(b(x-c)))^{\'} = ab\\cos(b(x-c))$ und $(a\\cos(b(x-c)))^{\'} = -ab\\sin(b(x-c))$.',
         ],
       },
     ],
@@ -222,6 +233,10 @@ export const TOPICS: Topic[] = [
       {
         label: 'Umkehrung & Gleichungslösen',
         latex: 'e^{\\ln a} = a \\; (a>0), \\quad \\ln(e^x)=x, \\quad a\\cdot e^{bx} = c \\implies x = \\frac{1}{b}\\ln\\left(\\frac{c}{a}\\right)',
+      },
+      {
+        label: 'Allgemeine Sinus- & Kosinusfunktion (Bogenmaß)',
+        latex: 'f(x) = a\\sin(b(x-c)) + d, \\quad \\text{Amplitude } |a|, \\quad T = \\frac{2\\pi}{|b|}, \\quad f\'(x) = ab\\cos(b(x-c))',
       },
       {
         label: 'Exponentielles Wachstum, Halbwerts- & Verdopplungszeit',
@@ -346,21 +361,22 @@ export const TOPICS: Topic[] = [
   {
     id: 'ana-5',
     code: 'ANA-05',
-    title: 'Uneigentliche Integrale & Rotationskörper',
+    title: 'Partielle Integration, Uneigentliche Integrale & Rotationskörper',
     category: 'analysis',
     level: 3,
     levelLabel: 'Transfer',
-    examRelevance: 'LK-Schwerpunkt (Teil B)',
+    examRelevance: 'LK-Schwerpunkt (Teil A & B)',
     summary:
-      'Grenzwerte unbegrenzter Flächen (Typ 1: Grenzen $\\pm\\infty$, Typ 2: Polstellen), Rotationsvolumen um die $x$-Achse, Hohlkörper sowie Herleitung von Kegel- und Kugelvolumen.',
+      'Partielle Integration (Produktintegration), Integration durch nicht-lineare Substitution, Grenzwerte unbegrenzter Flächen (Typ 1 & 2) sowie Rotationsvolumen um die $x$-Achse inkl. Herleitung von Kegel & Kugel.',
     sections: [
       {
-        heading: 'Uneigentliche Integrale (Typ 1 & Typ 2)',
+        heading: 'Partielle Integration, Substitution & Uneigentliche Integrale',
         body:
-          'Erstreckt sich eine Fläche ins Unendliche oder bis an eine senkrechte Asymptote (Polstelle), integriert man zunächst bis zu einem Hilfsparameter $u$ und bildet anschließend den Grenzwert. Existiert ein endlicher Grenzwert, konvergiert das Integral; bei $\\pm\\infty$ divergiert es.',
+          'Im Leistungskurs integriert man Produkte wie $x \\cdot e^x$ über die Produktintegration (Partielle Integration) sowie Verkettungen mit äußerer Ableitung durch Substitution. Bei unbegrenzten Intervallen oder Polstellen ersetzt man die kritische Grenze durch $u$ und bildet den Grenzwert.',
         bullets: [
-          'Merksatz für Potenzen $\\int_1^{\\infty} \\frac{1}{x^k}\\,dx$: konvergent für $k > 1$ (Wert $\\frac{1}{k-1}$), divergent für $k \\le 1$!',
-          'Merksatz an der Polstelle $0$: $\\int_0^1 \\frac{1}{x^k}\\,dx$ konvergiert genau für $k < 1$ (z. B. $\\frac{1}{\\sqrt{x}}$).',
+          'Partielle Integration: $\\int u(x)\\cdot v\'(x)\\,dx = [u(x)\\cdot v(x)] - \\int u\'(x)\\cdot v(x)\\,dx$ (Wähle $u(x)$ als Polynom, damit es beim Ableiten einfacher wird, außer bei $\\ln x$: dort $u = \\ln x, v\' = 1$).',
+          'Nicht-lineare Substitution: $\\int f(g(x))\\cdot g\'(x)\\,dx = F(g(x)) + C$ (z. B. $\\int 2x\\cdot e^{x^2}\\,dx = e^{x^2} + C$).',
+          'Uneigentliche Integrale $\\int_1^{\\infty} \\frac{1}{x^k}\\,dx$: konvergent für $k > 1$ (Wert $\\frac{1}{k-1}$), divergent für $k \\le 1$; $\\int_0^1 \\frac{1}{x^k}\\,dx$ konvergiert für $k < 1$.',
         ],
       },
       {
@@ -374,6 +390,10 @@ export const TOPICS: Topic[] = [
       },
     ],
     formulas: [
+      {
+        label: 'Partielle Integration & nicht-lineare Substitution (LK)',
+        latex: '\\int u(x)v\'(x)\\,dx = [u(x)v(x)] - \\int u\'(x)v(x)\\,dx, \\qquad \\int f(g(x))\\cdot g\'(x)\\,dx = F(g(x)) + C',
+      },
       {
         label: 'Uneigentliche Integrale (Unendliche Grenze & Polstelle a)',
         latex: '\\int_a^{\\infty} f(x)\\,dx = \\lim_{u \\to \\infty} \\int_a^u f(x)\\,dx, \\qquad \\int_a^b f(x)\\,dx = \\lim_{u \\to a^+} \\int_u^b f(x)\\,dx',
@@ -513,7 +533,7 @@ export const TOPICS: Topic[] = [
         body:
           'Der Verbindungsvektor $\\vec{AB} = \\vec{OB} - \\vec{OA}$ beschreibt die Verschiebung von $A$ nach $B$. Ein Vektor der Länge $1$ heißt Einheitsvektor $\\vec{v}_0$ und wird für gezieltes Abtragen von Streckenlängen $d$ genutzt ($\\vec{OP} = \\vec{OA} + d \\cdot \\vec{v}_0$).',
         bullets: [
-          'Mittelpunkt $M$ der Strecke $\\overline{AB}$: $\\vec{OM} = \\frac{1}{2}(\\vec{OA} + \\vec{OB})$.',
+          'Mittelpunkt $M$ & Teilungspunkt $T$ der Strecke $\\overline{AB}$: $\\vec{OM} = \\frac{1}{2}(\\vec{OA} + \\vec{OB})$, allgemein Teilung im Verhältnis $\\lambda$: $\\vec{OT} = \\vec{OA} + \\lambda \\cdot \\vec{AB}$ (bzw. bei $m:n$ ist $\\lambda = \\frac{m}{m+n}$).',
           'Schwerpunkt $S$ eines Dreiecks $ABC$: $\\vec{OS} = \\frac{1}{3}(\\vec{OA} + \\vec{OB} + \\vec{OC})$.',
           'Kollinearität (2 Vektoren): $\\vec{a} = r \\cdot \\vec{b}$ ($r \\in \\mathbb{R}$).',
           'Lineare Unabhängigkeit (3 Vektoren): $r\\vec{a} + s\\vec{b} + t\\vec{c} = \\vec{0}$ besitzt ausschließlich die triviale Lösung $r = s = t = 0$ (nicht komplanar).',
@@ -538,8 +558,8 @@ export const TOPICS: Topic[] = [
         latex: '\\vec{AB} = \\vec{OB} - \\vec{OA}, \\qquad |\\vec{v}| = \\sqrt{v_1^2 + v_2^2 + v_3^2}, \\qquad \\vec{v}_0 = \\frac{1}{|\\vec{v}|}\\vec{v}',
       },
       {
-        label: 'Streckenmittelpunkt & Dreiecksschwerpunkt',
-        latex: '\\vec{OM} = \\frac{1}{2}(\\vec{OA} + \\vec{OB}), \\qquad \\vec{OS} = \\frac{1}{3}(\\vec{OA} + \\vec{OB} + \\vec{OC})',
+        label: 'Streckenmittelpunkt, Teilungspunkt & Dreiecksschwerpunkt',
+        latex: '\\vec{OM} = \\frac{1}{2}(\\vec{OA} + \\vec{OB}), \\quad \\vec{OT} = \\vec{OA} + \\frac{m}{m+n}\\vec{AB}, \\quad \\vec{OS} = \\frac{1}{3}(\\vec{OA} + \\vec{OB} + \\vec{OC})',
       },
       {
         label: 'Lineare Unabhängigkeit & Matrizengleichung',
@@ -741,13 +761,13 @@ export const TOPICS: Topic[] = [
   {
     id: 'geo-4',
     code: 'GEO-04',
-    title: 'Lagebeziehungen, Schnittgeraden & Spiegelungen',
+    title: 'Lagebeziehungen, Schnittgeraden, Spiegelungen & Schattenwurf',
     category: 'geometrie',
     level: 2,
     levelLabel: 'Standard',
     examRelevance: 'Sehr hoch (Teil A & B)',
     summary:
-      'Alle Lagebeziehungen (G–G, G–E, E–E inkl. Schnittgerade), Punktspiegelungen an Punkt, Gerade und Ebene (LK LB 9) sowie Nachweis spezieller Figuren.',
+      'Alle Lagebeziehungen (G–G, G–E, E–E inkl. Schnittgerade), Punktspiegelungen an Punkt, Gerade und Ebene, Parallel-/Zentralprojektion (Schattenwurf) sowie Nachweis spezieller Figuren.',
     sections: [
       {
         heading: 'Lagebeziehungen: G–G, G–E & E–E (mit Schnittgerade)',
@@ -759,13 +779,14 @@ export const TOPICS: Topic[] = [
         ],
       },
       {
-        heading: 'Spiegelung eines Punktes an Ebene, Gerade & Punkt (LK)',
+        heading: 'Spiegelungen, Schattenwurf & Figuren-Nachweise (LK)',
         body:
-          'Das Spiegeln eines Punktes $P$ an einer Ebene $E$ ist ein explizites Lernziel des sächsischen Leistungskurses (LB 9). Man fällt das Lot auf $E$, berechnet den Lotfußpunkt $F$ und geht den Vektor $\\vec{PF}$ zweimal.',
+          'Spiegelungen, Projektionen (Schattenwurf durch Sonnenlicht oder Punktlichtquelle) und Figurennachweise führen im Abitur oft auf Durchstoßpunkte von Geraden und Ebenen.',
         bullets: [
-          'Spiegelung $P$ an Punkt $Z$: $\\vec{OP\'} = \\vec{OP} + 2\\vec{PZ} = 2\\vec{OZ} - \\vec{OP}$.',
-          'Spiegelung $P$ an Ebene $E$: 1. Lotgerade $l: \\vec{x} = \\vec{OP} + t\\vec{n}$ $\\to$ 2. Schnittpunkt $F$ mit $E$ bestimmen $\\to$ 3. $\\vec{OP\'} = \\vec{OP} + 2\\vec{PF}$ (bzw. $\\vec{OP\'} = 2\\vec{OF} - \\vec{OP}$).',
-          'Vierecks-Nachweis: Parallelogramm ($\\vec{AB} = \\vec{DC}$), Rechteck ($+ \\vec{AB}\\cdot\\vec{AD}=0$), Raute ($+ |\\vec{AB}|=|\\vec{AD}|$), Quadrat (beides).',
+          'Spiegelung $P$ an Punkt $Z$: $\\vec{OP\'} = 2\\vec{OZ} - \\vec{OP}$. An Ebene $E$: Lotgerade $l: \\vec{x} = \\vec{OP} + t\\vec{n}_E$ mit $E$ schneiden $\\to$ Lotfußpunkt $F \\to \\vec{OP\'} = 2\\vec{OF} - \\vec{OP}$.',
+          'Spiegelung $P$ an Gerade $g$: Hilfsebene $H$ durch $P$ mit $\\vec{n}_H = \\vec{u}_g$ aufstellen $\\to$ $F = H \\cap g \\to \\vec{OP\'} = 2\\vec{OF} - \\vec{OP}$.',
+          'Schattenwurf (Projektionen auf Ebene $E$): Parallelprojektion (Sonnenlicht $\\vec{v}$): $s:\\; \\vec{x} = \\vec{OP} + t\\vec{v}$ mit $E$ schneiden. Zentralprojektion (Lichtquelle $L$): $s:\\; \\vec{x} = \\vec{OL} + t\\vec{LP}$ mit $E$ schneiden ($t > 0$).',
+          'Figuren-Nachweise im Raum: Trapez (genau ein Paar gegenüberliegender Seiten kollinear: $\\vec{AB} = k\\cdot\\vec{DC}$), Parallelogramm ($\\vec{AB} = \\vec{DC}$), Rechteck ($+\\,\\vec{AB}\\cdot\\vec{AD}=0$), Raute ($+\\,|\\vec{AB}|=|\\vec{AD}|$), Quadrat (beides), rechtwinkliges/gleichschenkliges Dreieck.',
         ],
       },
     ],
@@ -775,9 +796,13 @@ export const TOPICS: Topic[] = [
         latex: '\\vec{n} \\cdot (\\vec{p} + t\\vec{u}) = d \\iff t(\\vec{n} \\cdot \\vec{u}) = d - \\vec{n} \\cdot \\vec{p}',
       },
       {
-        label: 'Spiegelung Punkt P an Punkt Z bzw. Lotfußpunkt F',
+        label: 'Spiegelung Punkt P an Punkt Z, Gerade g bzw. Ebene E (über F)',
         latex: '\\vec{OP\'} = \\vec{OP} + 2\\vec{PF} = 2\\vec{OF} - \\vec{OP}',
-        note: 'Lotgerade zur Ebene $E$ mit Normalenvektor $\\vec{n}$: $l:\\; \\vec{x} = \\vec{OP} + t\\cdot\\vec{n}$.',
+        note: 'Ebene $E$: $l:\\; \\vec{x} = \\vec{OP} + t\\vec{n}_E \\cap E = \\{F\\}$. Gerade $g$: Hilfsebene $H: (\\vec{x}-\\vec{OP})\\cdot\\vec{u}_g=0 \\cap g = \\{F\\}$.',
+      },
+      {
+        label: 'Schattenwurf: Parallel- & Zentralprojektion auf Ebene E',
+        latex: 's_{\\text{parallel}}:\\; \\vec{x} = \\vec{OP} + t\\vec{v}, \\qquad s_{\\text{zentral}}:\\; \\vec{x} = \\vec{OL} + t\\vec{LP} \\quad (S = s \\cap E)',
       },
     ],
     example: {
@@ -1075,10 +1100,12 @@ export const TOPICS: Topic[] = [
         ],
       },
       {
-        heading: 'Kenngrößen & 3-mal-mindestens-Aufgaben',
+        heading: 'Histogramme, Kenngrößen, Sigma-Regeln & 3-mal-mindestens',
         body:
-          'Bei der Binomialverteilung gelten extrem kompakte Formeln für Erwartungswert, Varianz und Standardabweichung. Bei „3-mal-mindestens“-Aufgaben wird meist $n$ gesucht (über $\\ln$, Vorzeichenumkehr!), seltener $p$ (über $n$-te Wurzel).',
+          'Bei der Binomialverteilung bestimmen $n$ und $p$ die Form des Histogramms eindeutig. Für „3-mal-mindestens“-Aufgaben löst man meist nach $n$ (über $\\ln$, Relationszeichen dreht um!) oder $p$ (über $n$-te Wurzel) auf.',
         bullets: [
+          'Histogramme lesen & Parameter einordnen: Maximum (höchster Balken) liegt bei $k \\approx \\mu = n\\cdot p$. Größeres $p$ verschiebt das Histogramm nach rechts ($p = 0{,}5$: streng symmetrisch; $p < 0{,}5$: linksgipflig; $p > 0{,}5$: rechtsgipflig). Größeres $n$ macht es breiter und flacher ($\\sigma$ wächst).',
+          'Sigma-Umgebungen um $\\mu$: $[\\mu - 1\\sigma; \\mu + 1\\sigma] \\approx 68{,}3\\,\\%$; $\\pm 2\\sigma \\approx 95{,}4\\,\\%$; $\\pm 3\\sigma \\approx 99{,}7\\,\\%$ (gilt gut ab $\\sigma > 3$).',
           'Typ A ($n$ gesucht): $P(X \\ge 1) \\ge \\gamma \\iff 1 - (1-p)^n \\ge \\gamma \\iff (1-p)^n \\le 1 - \\gamma \\iff n \\ge \\frac{\\ln(1-\\gamma)}{\\ln(1-p)}$.',
           'Typ B ($p$ gesucht): $1 - (1-p)^n \\ge \\gamma \\iff 1 - p \\le \\sqrt[n]{1 - \\gamma} \\iff p \\ge 1 - \\sqrt[n]{1 - \\gamma}$.',
         ],
@@ -1131,23 +1158,23 @@ export const TOPICS: Topic[] = [
   {
     id: 'sto-4',
     code: 'STO-04',
-    title: 'Normalverteilung, Moivre-Laplace & Signifikanztests',
+    title: 'Normalverteilung, Konfidenzintervalle & Signifikanztests',
     category: 'stochastik',
     level: 3,
     levelLabel: 'Transfer',
     examRelevance: 'LK-Pflichtstoff (Teil B)',
     summary:
-      'Stetige Normalverteilung (Dichte-, Verteilungsfunktion, Standardisierung, Sigma-Regeln), Approximation von Moivre-Laplace (mit Stetigkeitskorrektur) sowie ein- und zweiseitige Hypothesentests inkl. Fehler 1. & 2. Art.',
+      'Stetige Normalverteilung (Dichte-, Verteilungsfunktion, Standardisierung, Sigma-Regeln), Moivre-Laplace (mit Stetigkeitskorrektur), Konfidenzintervalle sowie ein- und zweiseitige Hypothesentests inkl. Fehler 1. & 2. Art.',
     sections: [
       {
-        heading: 'Normalverteilung, Sigma-Regeln & Moivre-Laplace (LK)',
+        heading: 'Normalverteilung, Konfidenzintervalle & Moivre-Laplace (LK)',
         body:
-          'Eine normalverteilte Größe $X \\sim N(\\mu; \\sigma^2)$ ist stetig: $P(X = c) = 0$, $P(a \\le X \\le b) = \\int_a^b \\varphi_{\\mu,\\sigma}(x)\\,dx$. Über $Z = \\frac{X-\\mu}{\\sigma}$ wird auf die Standardnormalverteilung $\\Phi$ zurückgeführt. Für Binomialverteilungen mit Laplace-Bedingung $\\sigma = \\sqrt{np(1-p)} > 3$ gilt die Näherung nach Moivre-Laplace.',
+          'Eine normalverteilte Größe $X \\sim N(\\mu; \\sigma^2)$ ist stetig: $P(X = c) = 0$, $P(a \\le X \\le b) = \\int_a^b \\varphi_{\\mu,\\sigma}(x)\\,dx$. Für Binomialverteilungen ab $\\sigma > 3$ gilt Moivre-Laplace. Bei Konfidenzintervallen schließt man aus einer Stichproben-Häufigkeit $\\hat{p} = \\frac{k}{n}$ auf ein Vertrauensintervall für das unbekannte $p$.',
         bullets: [
-          'Dichte-Eigenschaften: Maximum bei $x = \\mu$ (Wert $\\frac{1}{\\sigma\\sqrt{2\\pi}}$), Wendepunkte bei $x = \\mu \\pm \\sigma$, symmetrisch zu $x = \\mu$.',
-          'Sigma-Regeln: $P(|X-\\mu|\\le 1\\sigma)\\approx 68{,}3\\%$, $\\pm 2\\sigma \\approx 95{,}4\\%$, $\\pm 3\\sigma \\approx 99{,}7\\%$.',
-          'Umkehr-Sigma (Quantile): $90\\% \\to 1{,}645\\sigma$; $95\\% \\to 1{,}96\\sigma$; $99\\% \\to 2{,}576\\sigma$.',
+          'Dichte-Eigenschaften: Maximum bei $x = \\mu$ (Wert $\\frac{1}{\\sigma\\sqrt{2\\pi}}$), Wendepunkte bei $x = \\mu \\pm \\sigma$, symmetrisch zu $x = \\mu$, Gesamtfläche $= 1$.',
+          'Sigma- & Quantil-Regeln: $\\pm 1\\sigma \\approx 68{,}3\\%$, $\\pm 2\\sigma \\approx 95{,}4\\%$, $\\pm 3\\sigma \\approx 99{,}7\\%$; Quantile: $90\\% \\to z = 1{,}645$; $95\\% \\to z = 1{,}96$; $99\\% \\to z = 2{,}576$.',
           'Stetigkeitskorrektur bei Moivre-Laplace: $P(a \\le X \\le b) \\approx \\Phi\\left(\\frac{b + 0{,}5 - \\mu}{\\sigma}\\right) - \\Phi\\left(\\frac{a - 0{,}5 - \\mu}{\\sigma}\\right)$.',
+          'Konfidenzintervall (Sicherheitsniveau $\\gamma$, Näherung): $\\hat{p} = \\frac{k}{n}$, Grenzen $\\hat{p} \\pm z \\sqrt{\\frac{\\hat{p}(1-\\hat{p})}{n}}$ (exakt über $|p - \\hat{p}| \\le z\\sqrt{\\frac{p(1-p)}{n}}$). Größeres $n$ macht das Intervall schmaler!',
         ],
       },
       {
@@ -1166,6 +1193,10 @@ export const TOPICS: Topic[] = [
       {
         label: 'Dichte- & Standardnormalverteilung',
         latex: '\\varphi_{\\mu,\\sigma}(x) = \\frac{1}{\\sigma\\sqrt{2\\pi}} e^{-\\frac{1}{2}\\left(\\frac{x-\\mu}{\\sigma}\\right)^2}, \\qquad P(a \\le X \\le b) = \\Phi\\left(\\frac{b-\\mu}{\\sigma}\\right) - \\Phi\\left(\\frac{a-\\mu}{\\sigma}\\right)',
+      },
+      {
+        label: 'Konfidenzintervall für unbekanntes p (LK)',
+        latex: '\\left[\\hat{p} - z\\sqrt{\\frac{\\hat{p}(1-\\hat{p})}{n}};\\; \\hat{p} + z\\sqrt{\\frac{\\hat{p}(1-\\hat{p})}{n}}\\right] \\qquad (95\\%:\\; z = 1{,}96)',
       },
       {
         label: 'Sigma-Regeln & Symmetrie von Phi',

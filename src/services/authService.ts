@@ -1,23 +1,36 @@
-import { AuthResult, Category, SolvedQuestionRecord, UserProgress } from '../types';
+import {
+  onAuthStateChanged,
+  signInWithPopup,
+  signOut,
+  User as FirebaseUser,
+} from 'firebase/auth';
+import {
+  collection,
+  deleteDoc,
+  doc,
+  getDoc,
+  getDocs,
+  limit,
+  query,
+  serverTimestamp,
+  setDoc,
+  updateDoc,
+  where,
+} from 'firebase/firestore';
+import { auth, db, googleProvider, handleFirestoreError, OperationType } from '../firebase';
+import {
+  AuthResult,
+  Category,
+  SolvedQuestionRecord,
+  StudyPlanDay,
+  UserProgress,
+} from '../types';
 
-/**
- * Auth & Persistence Service (`localStorage`-backed).
- *
- * Architektonische Trennung:
- * Alle Lese-/Schreiboperationen für Authentifizierung und Lernstand laufen
- * ausschließlich über dieses Modul. Für eine spätere Anbindung an
- * Firebase (`firebase/auth` + `firebase/firestore`) oder Supabase
- * (`@supabase/supabase-js`) müssen lediglich die Methoden in diesem
- * Service durch asynchrone SDK-Aufrufe ersetzt werden.
- */
+const STORAGE_DEMO_USER_KEY = 'abi27_mathe_lk_demo_user_v2';
+const STORAGE_DEMO_SESSION_KEY = 'abi27_mathe_lk_demo_active_v2';
+const DEMO_EMAIL = 'gast@gymnasium-sachsen.de';
 
-const STORAGE_USERS_KEY = 'abi27_mathe_lk_users_v1';
-const STORAGE_CREDENTIALS_KEY = 'abi27_mathe_lk_credentials_v1';
-const STORAGE_SESSION_KEY = 'abi27_mathe_lk_session_email_v1';
-
-const DEMO_EMAIL = 'demo@gymnasium-sachsen.de';
-
-function getTodayIsoDate(): string {
+export function getTodayIsoDate(): string {
   const now = new Date();
   const year = now.getFullYear();
   const month = String(now.getMonth() + 1).padStart(2, '0');
@@ -25,51 +38,70 @@ function getTodayIsoDate(): string {
   return `${year}-${month}-${day}`;
 }
 
-function getYesterdayIsoDate(): string {
+export function getOffsetIsoDate(daysOffset: number): string {
   const now = new Date();
-  now.setDate(now.getDate() - 1);
+  now.setDate(now.getDate() + daysOffset);
   const year = now.getFullYear();
   const month = String(now.getMonth() + 1).padStart(2, '0');
   const day = String(now.getDate()).padStart(2, '0');
   return `${year}-${month}-${day}`;
 }
 
-function readJson<T>(key: string, fallback: T): T {
+function isValidIsoDate(val: string): boolean {
+  return /^\d{4}-\d{2}-\d{2}$/.test(val);
+}
+
+function readDemoUser(): UserProgress | null {
   try {
-    const raw = localStorage.getItem(key);
-    if (!raw) return fallback;
-    return JSON.parse(raw) as T;
+    const active = localStorage.getItem(STORAGE_DEMO_SESSION_KEY);
+    if (active !== 'true') return null;
+    const raw = localStorage.getItem(STORAGE_DEMO_USER_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as UserProgress;
+    return {
+      ...parsed,
+      studyPlan: parsed.studyPlan ?? {},
+      isCloudAccount: false,
+    };
   } catch {
-    return fallback;
+    return null;
   }
 }
 
-function writeJson<T>(key: string, value: T): void {
-  localStorage.setItem(key, JSON.stringify(value));
+function writeDemoUser(user: UserProgress): void {
+  localStorage.setItem(STORAGE_DEMO_SESSION_KEY, 'true');
+  localStorage.setItem(STORAGE_DEMO_USER_KEY, JSON.stringify(user));
 }
 
-function isValidEmail(email: string): boolean {
-  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim());
-}
-
-function createInitialProgress(email: string): UserProgress {
+function createInitialProgress(
+  email: string,
+  options?: { uid?: string; displayName?: string; isCloudAccount?: boolean }
+): UserProgress {
   return {
+    uid: options?.uid,
     email: email.trim().toLowerCase(),
+    displayName: options?.displayName?.slice(0, 120),
+    isCloudAccount: Boolean(options?.isCloudAccount),
     streakDays: 1,
     lastActiveDate: getTodayIsoDate(),
     completedTopics: [],
     weakTopics: [],
     solvedQuestions: {},
     studyMinutes: 0,
+    studyPlan: {},
   };
 }
 
 function createDemoProgress(): UserProgress {
+  const today = getTodayIsoDate();
+  const tomorrow = getOffsetIsoDate(1);
   return {
     email: DEMO_EMAIL,
+    displayName: 'Gast-Abiturient',
+    isCloudAccount: false,
     startTrack: 'analysis',
     streakDays: 4,
-    lastActiveDate: getTodayIsoDate(),
+    lastActiveDate: today,
     completedTopics: ['ana-1', 'geo-1'],
     weakTopics: ['sto-3'],
     solvedQuestions: {
@@ -93,273 +125,520 @@ function createDemoProgress(): UserProgress {
       },
     },
     studyMinutes: 145,
+    studyPlan: {
+      [today]: {
+        date: today,
+        topicIds: ['ana-2', 'geo-2'],
+        completedTopicIds: [],
+        note: 'Ableitungsregeln festigen und Lineare Gleichungssysteme mit Gauß rechnen.',
+      },
+      [tomorrow]: {
+        date: tomorrow,
+        topicIds: ['sto-1'],
+        completedTopicIds: [],
+        note: 'Vierfeldertafel & Satz von Bayes wiederholen.',
+      },
+    },
   };
 }
 
-function syncStreak(progress: UserProgress): UserProgress {
+function syncStreak(progress: UserProgress): { updated: UserProgress; changed: boolean } {
   const today = getTodayIsoDate();
-  const yesterday = getYesterdayIsoDate();
+  const yesterday = getOffsetIsoDate(-1);
 
   if (progress.lastActiveDate === today) {
+    const clampedStreak = Math.max(1, Math.round(progress.streakDays || 1));
     return {
-      ...progress,
-      streakDays: Math.max(1, progress.streakDays),
+      updated: { ...progress, streakDays: clampedStreak },
+      changed: clampedStreak !== progress.streakDays,
     };
   }
 
   if (progress.lastActiveDate === yesterday) {
     return {
-      ...progress,
-      streakDays: Math.max(1, progress.streakDays + 1),
-      lastActiveDate: today,
+      updated: {
+        ...progress,
+        streakDays: Math.max(1, Math.round((progress.streakDays || 1) + 1)),
+        lastActiveDate: today,
+      },
+      changed: true,
     };
   }
 
   return {
-    ...progress,
-    streakDays: 1,
-    lastActiveDate: today,
+    updated: {
+      ...progress,
+      streakDays: 1,
+      lastActiveDate: today,
+    },
+    changed: true,
   };
 }
 
+function clampTopicArray(ids: string[], max = 30): string[] {
+  return Array.from(new Set(ids.filter((id) => typeof id === 'string' && id.length <= 64))).slice(
+    0,
+    max
+  );
+}
+
+async function fetchOrInitializeCloudUser(fbUser: FirebaseUser): Promise<UserProgress> {
+  const uid = fbUser.uid;
+  const userPath = `users/${uid}`;
+  const userRef = doc(db, 'users', uid);
+
+  let userData: UserProgress;
+
+  try {
+    const snap = await getDoc(userRef);
+
+    if (!snap.exists()) {
+      const initial = createInitialProgress(fbUser.email || `${uid}@google-user`, {
+        uid,
+        displayName: fbUser.displayName || undefined,
+        isCloudAccount: true,
+      });
+
+      const createPayload: Record<string, unknown> = {
+        uid,
+        email: initial.email.slice(0, 200),
+        streakDays: 1,
+        lastActiveDate: initial.lastActiveDate,
+        completedTopics: [],
+        weakTopics: [],
+        solvedQuestions: {},
+        studyMinutes: 0,
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp(),
+      };
+      if (initial.displayName) {
+        createPayload.displayName = initial.displayName;
+      }
+
+      await setDoc(userRef, createPayload);
+      userData = initial;
+    } else {
+      const raw = snap.data() as Record<string, unknown>;
+      const base: UserProgress = {
+        uid,
+        email: typeof raw.email === 'string' ? raw.email : fbUser.email || '',
+        displayName:
+          typeof raw.displayName === 'string'
+            ? raw.displayName
+            : fbUser.displayName || undefined,
+        isCloudAccount: true,
+        startTrack:
+          raw.startTrack === 'analysis' ||
+          raw.startTrack === 'geometrie' ||
+          raw.startTrack === 'stochastik'
+            ? raw.startTrack
+            : undefined,
+        streakDays: typeof raw.streakDays === 'number' ? raw.streakDays : 1,
+        lastActiveDate:
+          typeof raw.lastActiveDate === 'string' && isValidIsoDate(raw.lastActiveDate)
+            ? raw.lastActiveDate
+            : getTodayIsoDate(),
+        completedTopics: Array.isArray(raw.completedTopics)
+          ? clampTopicArray(raw.completedTopics as string[], 30)
+          : [],
+        weakTopics: Array.isArray(raw.weakTopics)
+          ? clampTopicArray(raw.weakTopics as string[], 30)
+          : [],
+        solvedQuestions:
+          raw.solvedQuestions && typeof raw.solvedQuestions === 'object'
+            ? (raw.solvedQuestions as Record<string, SolvedQuestionRecord>)
+            : {},
+        studyMinutes:
+          typeof raw.studyMinutes === 'number' ? Math.max(0, Math.round(raw.studyMinutes)) : 0,
+        studyPlan: {},
+      };
+
+      const { updated, changed } = syncStreak(base);
+      if (changed) {
+        await updateDoc(userRef, {
+          streakDays: updated.streakDays,
+          lastActiveDate: updated.lastActiveDate,
+          updatedAt: serverTimestamp(),
+        });
+      }
+      userData = updated;
+    }
+  } catch (error) {
+    handleFirestoreError(error, OperationType.GET, userPath);
+  }
+
+  // Load bounded monthly study plan entries
+  const studyPlanPath = `users/${uid}/studyPlan`;
+  try {
+    const planQuery = query(
+      collection(db, studyPlanPath),
+      where('uid', '==', uid),
+      limit(180)
+    );
+    const planSnap = await getDocs(planQuery);
+    const planMap: Record<string, StudyPlanDay> = {};
+    planSnap.forEach((docSnap) => {
+      const data = docSnap.data() as Record<string, unknown>;
+      const dateStr = typeof data.date === 'string' ? data.date : docSnap.id;
+      if (isValidIsoDate(dateStr)) {
+        planMap[dateStr] = {
+          date: dateStr,
+          topicIds: Array.isArray(data.topicIds)
+            ? clampTopicArray(data.topicIds as string[], 20)
+            : [],
+          completedTopicIds: Array.isArray(data.completedTopicIds)
+            ? clampTopicArray(data.completedTopicIds as string[], 20)
+            : [],
+          note: typeof data.note === 'string' ? data.note.slice(0, 400) : undefined,
+        };
+      }
+    });
+    userData.studyPlan = planMap;
+  } catch (error) {
+    handleFirestoreError(error, OperationType.LIST, studyPlanPath);
+  }
+
+  return userData;
+}
+
+async function persistUserFieldsToCloud(
+  uid: string,
+  fields: Record<string, unknown>
+): Promise<void> {
+  const path = `users/${uid}`;
+  try {
+    await updateDoc(doc(db, 'users', uid), {
+      ...fields,
+      updatedAt: serverTimestamp(),
+    });
+  } catch (error) {
+    handleFirestoreError(error, OperationType.UPDATE, path);
+  }
+}
+
+async function persistStudyPlanDayToCloud(
+  uid: string,
+  day: StudyPlanDay
+): Promise<void> {
+  if (!isValidIsoDate(day.date)) return;
+  const path = `users/${uid}/studyPlan/${day.date}`;
+  const dayRef = doc(db, 'users', uid, 'studyPlan', day.date);
+
+  const cleanTopicIds = clampTopicArray(day.topicIds, 20);
+  const cleanCompletedIds = clampTopicArray(
+    day.completedTopicIds.filter((id) => cleanTopicIds.includes(id)),
+    20
+  );
+  const cleanNote = (day.note ?? '').trim().slice(0, 400);
+
+  try {
+    const existingSnap = await getDoc(dayRef);
+
+    if (cleanTopicIds.length === 0 && cleanNote.length === 0) {
+      if (existingSnap.exists()) {
+        await deleteDoc(dayRef);
+      }
+      return;
+    }
+
+    if (!existingSnap.exists()) {
+      const payload: Record<string, unknown> = {
+        uid,
+        date: day.date,
+        topicIds: cleanTopicIds,
+        completedTopicIds: cleanCompletedIds,
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp(),
+      };
+      if (cleanNote.length > 0) {
+        payload.note = cleanNote;
+      }
+      await setDoc(dayRef, payload);
+    } else {
+      const updatePayload: Record<string, unknown> = {
+        topicIds: cleanTopicIds,
+        completedTopicIds: cleanCompletedIds,
+        note: cleanNote,
+        updatedAt: serverTimestamp(),
+      };
+      await updateDoc(dayRef, updatePayload);
+    }
+  } catch (error) {
+    handleFirestoreError(error, OperationType.WRITE, path);
+  }
+}
+
 export const authService = {
-  getSessionEmail(): string | null {
-    return localStorage.getItem(STORAGE_SESSION_KEY);
-  },
-
-  getCurrentUser(): UserProgress | null {
-    const email = this.getSessionEmail();
-    if (!email) return null;
-    const users = readJson<Record<string, UserProgress>>(STORAGE_USERS_KEY, {});
-    const existing = users[email];
-    if (!existing) return null;
-    const updated = syncStreak(existing);
-    if (
-      updated.lastActiveDate !== existing.lastActiveDate ||
-      updated.streakDays !== existing.streakDays
-    ) {
-      users[email] = updated;
-      writeJson(STORAGE_USERS_KEY, users);
-    }
-    return updated;
-  },
-
   /**
-   * Anmeldung mit E-Mail und Passwort.
-   * Firebase-Migration: signInWithEmailAndPassword(auth, email, password)
-   * Supabase-Migration: supabase.auth.signInWithPassword({ email, password })
+   * Abonniert den zentralen Auth-Status (Firebase Cloud oder lokaler Gast-Modus).
    */
-  login(email: string, password: string): AuthResult {
-    const normalizedEmail = email.trim().toLowerCase();
+  subscribeAuth(
+    onUserResolved: (user: UserProgress | null) => void,
+    onError?: (err: Error) => void
+  ): () => void {
+    return onAuthStateChanged(auth, async (fbUser) => {
+      if (fbUser) {
+        localStorage.removeItem(STORAGE_DEMO_SESSION_KEY);
+        try {
+          const loaded = await fetchOrInitializeCloudUser(fbUser);
+          onUserResolved(loaded);
+        } catch (err) {
+          if (onError) onError(err instanceof Error ? err : new Error(String(err)));
+          onUserResolved(null);
+        }
+        return;
+      }
 
-    if (!isValidEmail(normalizedEmail)) {
-      return { ok: false, error: 'Bitte gib eine gültige E-Mail-Adresse ein.' };
-    }
-    if (password.length < 6) {
-      return { ok: false, error: 'Das Passwort muss mindestens 6 Zeichen lang sein.' };
-    }
+      const demoUser = readDemoUser();
+      if (demoUser) {
+        const { updated, changed } = syncStreak(demoUser);
+        if (changed) writeDemoUser(updated);
+        onUserResolved(updated);
+      } else {
+        onUserResolved(null);
+      }
+    });
+  },
 
-    const credentials = readJson<Record<string, string>>(STORAGE_CREDENTIALS_KEY, {});
-    const users = readJson<Record<string, UserProgress>>(STORAGE_USERS_KEY, {});
-
-    const storedPassword = credentials[normalizedEmail];
-    if (!storedPassword) {
+  async loginWithGoogle(): Promise<AuthResult> {
+    try {
+      const credential = await signInWithPopup(auth, googleProvider);
+      localStorage.removeItem(STORAGE_DEMO_SESSION_KEY);
+      const user = await fetchOrInitializeCloudUser(credential.user);
+      return { ok: true, user };
+    } catch (error: unknown) {
+      const code =
+        typeof error === 'object' && error !== null && 'code' in error
+          ? String((error as { code?: unknown }).code)
+          : '';
+      if (code === 'auth/popup-closed-by-user') {
+        return {
+          ok: false,
+          error: 'Anmeldung abgebrochen. Bitte schließe das Anmeldefenster erst nach der Bestätigung.',
+        };
+      }
+      if (code === 'auth/popup-blocked') {
+        return {
+          ok: false,
+          error:
+            'Das Anmelde-Popup wurde vom Browser blockiert. Bitte Popups für diese Seite zulassen und erneut versuchen.',
+        };
+      }
       return {
         ok: false,
-        error: 'Kein Konto für diese E-Mail gefunden. Bitte zuerst registrieren.',
+        error: 'Google-Anmeldung fehlgeschlagen. Bitte prüfe deine Verbindung und versuche es erneut.',
       };
     }
-
-    if (storedPassword !== password) {
-      return { ok: false, error: 'Das eingegebene Passwort ist nicht korrekt.' };
-    }
-
-    const rawProgress = users[normalizedEmail] ?? createInitialProgress(normalizedEmail);
-    const synced = syncStreak(rawProgress);
-    users[normalizedEmail] = synced;
-
-    writeJson(STORAGE_USERS_KEY, users);
-    localStorage.setItem(STORAGE_SESSION_KEY, normalizedEmail);
-
-    return { ok: true, user: synced };
-  },
-
-  /**
-   * Registrierung eines neuen Profils im localStorage.
-   * Firebase-Migration: createUserWithEmailAndPassword(auth, email, password) + setDoc(...)
-   * Supabase-Migration: supabase.auth.signUp({ email, password })
-   */
-  register(email: string, password: string): AuthResult {
-    const normalizedEmail = email.trim().toLowerCase();
-
-    if (!isValidEmail(normalizedEmail)) {
-      return { ok: false, error: 'Bitte gib eine gültige E-Mail-Adresse ein.' };
-    }
-    if (password.length < 6) {
-      return { ok: false, error: 'Das Passwort muss mindestens 6 Zeichen lang sein.' };
-    }
-
-    const credentials = readJson<Record<string, string>>(STORAGE_CREDENTIALS_KEY, {});
-    if (credentials[normalizedEmail]) {
-      return {
-        ok: false,
-        error: 'Für diese E-Mail existiert bereits ein Konto. Bitte melde dich an.',
-      };
-    }
-
-    const users = readJson<Record<string, UserProgress>>(STORAGE_USERS_KEY, {});
-    const freshProgress = createInitialProgress(normalizedEmail);
-
-    credentials[normalizedEmail] = password;
-    users[normalizedEmail] = freshProgress;
-
-    writeJson(STORAGE_CREDENTIALS_KEY, credentials);
-    writeJson(STORAGE_USERS_KEY, users);
-    localStorage.setItem(STORAGE_SESSION_KEY, normalizedEmail);
-
-    return { ok: true, user: freshProgress };
   },
 
   loginDemo(): AuthResult {
-    const users = readJson<Record<string, UserProgress>>(STORAGE_USERS_KEY, {});
-    const existing = users[DEMO_EMAIL];
-    const profile = existing ? syncStreak(existing) : createDemoProgress();
-
-    users[DEMO_EMAIL] = profile;
-    writeJson(STORAGE_USERS_KEY, users);
-    localStorage.setItem(STORAGE_SESSION_KEY, DEMO_EMAIL);
-
-    return { ok: true, user: profile };
+    const existing = readDemoUser();
+    const base = existing ?? createDemoProgress();
+    const { updated } = syncStreak(base);
+    writeDemoUser(updated);
+    return { ok: true, user: updated };
   },
 
-  /**
-   * Abmeldung.
-   * Firebase-Migration: signOut(auth)
-   * Supabase-Migration: supabase.auth.signOut()
-   */
-  logout(): void {
-    localStorage.removeItem(STORAGE_SESSION_KEY);
+  async logout(): Promise<void> {
+    localStorage.removeItem(STORAGE_DEMO_SESSION_KEY);
+    if (auth.currentUser) {
+      await signOut(auth);
+    }
   },
 
-  saveUserProgress(progress: UserProgress): UserProgress {
-    const users = readJson<Record<string, UserProgress>>(STORAGE_USERS_KEY, {});
-    const synced = syncStreak(progress);
-    users[synced.email] = synced;
-    writeJson(STORAGE_USERS_KEY, users);
-    return synced;
-  },
-
-  toggleTopicCompleted(email: string, topicId: string): UserProgress | null {
-    const users = readJson<Record<string, UserProgress>>(STORAGE_USERS_KEY, {});
-    const current = users[email];
-    if (!current) return null;
-
+  async toggleTopicCompleted(
+    current: UserProgress,
+    topicId: string
+  ): Promise<UserProgress> {
     const isCompleted = current.completedTopics.includes(topicId);
-    const completedTopics = isCompleted
-      ? current.completedTopics.filter((id) => id !== topicId)
-      : [...current.completedTopics, topicId];
-
-    // Wenn ein Thema gemeistert wurde, optional aus Schwachstellen entfernen
+    const completedTopics = clampTopicArray(
+      isCompleted
+        ? current.completedTopics.filter((id) => id !== topicId)
+        : [...current.completedTopics, topicId],
+      30
+    );
     const weakTopics = !isCompleted
       ? current.weakTopics.filter((id) => id !== topicId)
       : current.weakTopics;
 
-    const updated = syncStreak({
+    const { updated } = syncStreak({
       ...current,
       completedTopics,
       weakTopics,
     });
 
-    users[email] = updated;
-    writeJson(STORAGE_USERS_KEY, users);
+    if (current.isCloudAccount && current.uid) {
+      await persistUserFieldsToCloud(current.uid, {
+        completedTopics: updated.completedTopics,
+        weakTopics: updated.weakTopics,
+        streakDays: updated.streakDays,
+        lastActiveDate: updated.lastActiveDate,
+      });
+    } else {
+      writeDemoUser(updated);
+    }
+
     return updated;
   },
 
-  toggleTopicWeak(email: string, topicId: string): UserProgress | null {
-    const users = readJson<Record<string, UserProgress>>(STORAGE_USERS_KEY, {});
-    const current = users[email];
-    if (!current) return null;
-
+  async toggleTopicWeak(current: UserProgress, topicId: string): Promise<UserProgress> {
     const isWeak = current.weakTopics.includes(topicId);
-    const weakTopics = isWeak
-      ? current.weakTopics.filter((id) => id !== topicId)
-      : [...current.weakTopics, topicId];
+    const weakTopics = clampTopicArray(
+      isWeak
+        ? current.weakTopics.filter((id) => id !== topicId)
+        : [...current.weakTopics, topicId],
+      30
+    );
 
-    const updated = syncStreak({
+    const { updated } = syncStreak({
       ...current,
       weakTopics,
     });
 
-    users[email] = updated;
-    writeJson(STORAGE_USERS_KEY, users);
+    if (current.isCloudAccount && current.uid) {
+      await persistUserFieldsToCloud(current.uid, {
+        weakTopics: updated.weakTopics,
+        streakDays: updated.streakDays,
+        lastActiveDate: updated.lastActiveDate,
+      });
+    } else {
+      writeDemoUser(updated);
+    }
+
     return updated;
   },
 
-  saveQuestionAttempt(
-    email: string,
+  async saveQuestionAttempt(
+    current: UserProgress,
     questionId: string,
     record: SolvedQuestionRecord,
     relatedTopicId?: string
-  ): UserProgress | null {
-    const users = readJson<Record<string, UserProgress>>(STORAGE_USERS_KEY, {});
-    const current = users[email];
-    if (!current) return null;
-
+  ): Promise<UserProgress> {
     let weakTopics = [...current.weakTopics];
     if (relatedTopicId) {
-      if ((!record.correct || record.confidence === 'schwer') && !weakTopics.includes(relatedTopicId)) {
+      if (
+        (!record.correct || record.confidence === 'schwer') &&
+        !weakTopics.includes(relatedTopicId)
+      ) {
         weakTopics.push(relatedTopicId);
       }
     }
+    weakTopics = clampTopicArray(weakTopics, 30);
 
-    const updated = syncStreak({
+    const solvedQuestions = {
+      ...current.solvedQuestions,
+      [questionId]: record,
+    };
+    const studyMinutes = Math.min(1000000, Math.max(0, Math.round(current.studyMinutes + 4)));
+
+    const { updated } = syncStreak({
       ...current,
-      solvedQuestions: {
-        ...current.solvedQuestions,
-        [questionId]: record,
-      },
+      solvedQuestions,
       weakTopics,
-      studyMinutes: current.studyMinutes + 4,
+      studyMinutes,
     });
 
-    users[email] = updated;
-    writeJson(STORAGE_USERS_KEY, users);
+    if (current.isCloudAccount && current.uid) {
+      await persistUserFieldsToCloud(current.uid, {
+        solvedQuestions: updated.solvedQuestions,
+        weakTopics: updated.weakTopics,
+        studyMinutes: updated.studyMinutes,
+        streakDays: updated.streakDays,
+        lastActiveDate: updated.lastActiveDate,
+      });
+    } else {
+      writeDemoUser(updated);
+    }
+
     return updated;
   },
 
-  addStudyMinutes(email: string, minutes: number): UserProgress | null {
-    const users = readJson<Record<string, UserProgress>>(STORAGE_USERS_KEY, {});
-    const current = users[email];
-    if (!current) return null;
-
-    const updated = syncStreak({
-      ...current,
-      studyMinutes: current.studyMinutes + minutes,
-    });
-    users[email] = updated;
-    writeJson(STORAGE_USERS_KEY, users);
-    return updated;
-  },
-
-  setStartTrack(email: string, category: Category): UserProgress | null {
-    const users = readJson<Record<string, UserProgress>>(STORAGE_USERS_KEY, {});
-    const current = users[email];
-    if (!current) return null;
-
-    const updated = syncStreak({
+  async setStartTrack(current: UserProgress, category: Category): Promise<UserProgress> {
+    const { updated } = syncStreak({
       ...current,
       startTrack: category,
     });
-    users[email] = updated;
-    writeJson(STORAGE_USERS_KEY, users);
+
+    if (current.isCloudAccount && current.uid) {
+      await persistUserFieldsToCloud(current.uid, {
+        startTrack: category,
+        streakDays: updated.streakDays,
+        lastActiveDate: updated.lastActiveDate,
+      });
+    } else {
+      writeDemoUser(updated);
+    }
+
     return updated;
   },
 
-  resetProgress(email: string): UserProgress {
-    const users = readJson<Record<string, UserProgress>>(STORAGE_USERS_KEY, {});
-    const fresh = createInitialProgress(email);
-    users[email] = fresh;
-    writeJson(STORAGE_USERS_KEY, users);
+  async saveStudyPlanDay(
+    current: UserProgress,
+    day: StudyPlanDay
+  ): Promise<UserProgress> {
+    if (!isValidIsoDate(day.date)) return current;
+
+    const cleanTopicIds = clampTopicArray(day.topicIds, 20);
+    const cleanCompletedIds = clampTopicArray(
+      day.completedTopicIds.filter((id) => cleanTopicIds.includes(id)),
+      20
+    );
+    const cleanNote = (day.note ?? '').trim().slice(0, 400);
+
+    const nextPlan = { ...current.studyPlan };
+    if (cleanTopicIds.length === 0 && cleanNote.length === 0) {
+      delete nextPlan[day.date];
+    } else {
+      nextPlan[day.date] = {
+        date: day.date,
+        topicIds: cleanTopicIds,
+        completedTopicIds: cleanCompletedIds,
+        ...(cleanNote ? { note: cleanNote } : {}),
+      };
+    }
+
+    const updated: UserProgress = {
+      ...current,
+      studyPlan: nextPlan,
+    };
+
+    if (current.isCloudAccount && current.uid) {
+      await persistStudyPlanDayToCloud(current.uid, {
+        date: day.date,
+        topicIds: cleanTopicIds,
+        completedTopicIds: cleanCompletedIds,
+        note: cleanNote,
+      });
+    } else {
+      writeDemoUser(updated);
+    }
+
+    return updated;
+  },
+
+  async resetProgress(current: UserProgress): Promise<UserProgress> {
+    const fresh: UserProgress = {
+      ...createInitialProgress(current.email, {
+        uid: current.uid,
+        displayName: current.displayName,
+        isCloudAccount: current.isCloudAccount,
+      }),
+      studyPlan: current.studyPlan,
+    };
+
+    if (current.isCloudAccount && current.uid) {
+      await persistUserFieldsToCloud(current.uid, {
+        streakDays: 1,
+        lastActiveDate: fresh.lastActiveDate,
+        completedTopics: [],
+        weakTopics: [],
+        solvedQuestions: {},
+        studyMinutes: 0,
+      });
+    } else {
+      writeDemoUser(fresh);
+    }
+
     return fresh;
   },
 };

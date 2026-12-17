@@ -258,26 +258,26 @@ export const TrainingView: React.FC<TrainingViewProps> = ({
   return (
     <div className="space-y-6">
       {/* Header */}
-      <header className="pb-5 border-b border-[#222327]">
-        <div className="flex items-center gap-2 text-xs font-mono text-[#5E6AD2] mb-1.5">
+      <header className="pb-5 border-b border-[#E2D9C8]">
+        <div className="flex items-center gap-2 text-xs font-mono text-[#B85021] font-medium mb-1.5">
           <Dumbbell className="w-3.5 h-3.5" />
           <span>Trainingscenter · Teil A & Teil B</span>
         </div>
-        <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-[#F7F8F8]">
+        <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-[#241E18]">
           Abitur-Aufgabentraining
         </h1>
-        <p className="text-sm text-[#8A8F98] mt-1">
-          Stufen-Training vom Leichten zum Schweren mit vollständigen Lösungswegen.
+        <p className="text-sm text-[#5B5146] mt-1">
+          Stufen-Training vom Leichten zum Schweren mit vollständigen Lösungswegen und originalen IQB-Aufgaben.
         </p>
       </header>
 
       {/* Filter-Leiste oben */}
       <div className="flex flex-wrap items-center gap-2">
         {/* Kategorie */}
-        <div className="flex items-center gap-1 p-1 rounded-lg bg-[#121316] border border-[#222327] overflow-x-auto">
+        <div className="flex items-center gap-1 p-1 rounded-lg bg-[#ECE4D6] border border-[#E2D9C8] overflow-x-auto">
           {(
             [
-              { id: 'all', label: 'Alle' },
+              { id: 'all', label: 'Alle Gebiete' },
               { id: 'analysis', label: 'Analysis' },
               { id: 'geometrie', label: 'Geometrie' },
               { id: 'stochastik', label: 'Stochastik' },
@@ -294,8 +294,8 @@ export const TrainingView: React.FC<TrainingViewProps> = ({
               }}
               className={`px-3 py-1.5 rounded-md text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                 categoryFilter === tab.id
-                  ? 'bg-[#1A1C21] text-[#F7F8F8] border border-[#222327]'
-                  : 'text-[#8A8F98] hover:text-[#F7F8F8] border border-transparent'
+                  ? 'bg-[#FFFDF8] text-[#241E18] shadow-2xs'
+                  : 'text-[#5B5146] hover:text-[#241E18]'
               }`}
             >
               {tab.label}
@@ -312,7 +312,7 @@ export const TrainingView: React.FC<TrainingViewProps> = ({
             setCurrentIndex(0);
             resetQuestionUiState();
           }}
-          className="px-3 py-2 rounded-lg bg-[#121316] border border-[#222327] text-xs font-medium text-[#F7F8F8] focus:outline-none focus:border-[#5E6AD2] max-w-[260px] cursor-pointer"
+          className="px-3 py-2 rounded-lg bg-[#FFFDF8] border border-[#E2D9C8] text-xs font-medium text-[#241E18] focus:outline-none focus:border-[#B85021] max-w-[260px] cursor-pointer"
         >
           <option value="all">Alle {availableTopicsForFilter.length} Teilthemen</option>
           {availableTopicsForFilter.map((t) => (
@@ -323,7 +323,7 @@ export const TrainingView: React.FC<TrainingViewProps> = ({
         </select>
 
         {/* Prüfungsmodus */}
-        <div className="flex items-center gap-1 p-1 rounded-lg bg-[#121316] border border-[#222327] overflow-x-auto">
+        <div className="flex items-center gap-1 p-1 rounded-lg bg-[#ECE4D6] border border-[#E2D9C8] overflow-x-auto">
           {(
             [
               { id: 'all', label: 'Alle Modi' },
@@ -341,8 +341,8 @@ export const TrainingView: React.FC<TrainingViewProps> = ({
               }}
               className={`px-3 py-1.5 rounded-md text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                 examPartFilter === tab.id
-                  ? 'bg-[#1A1C21] text-[#F7F8F8] border border-[#222327]'
-                  : 'text-[#8A8F98] hover:text-[#F7F8F8] border border-transparent'
+                  ? 'bg-[#FFFDF8] text-[#241E18] shadow-2xs'
+                  : 'text-[#5B5146] hover:text-[#241E18]'
               }`}
             >
               {tab.label}
@@ -351,13 +351,13 @@ export const TrainingView: React.FC<TrainingViewProps> = ({
         </div>
 
         {/* Schwierigkeit */}
-        <div className="flex items-center gap-1 p-1 rounded-lg bg-[#121316] border border-[#222327] overflow-x-auto">
+        <div className="flex items-center gap-1 p-1 rounded-lg bg-[#ECE4D6] border border-[#E2D9C8] overflow-x-auto">
           {(
             [
               { id: 'ascending', label: 'Aufsteigend (1 → 3)' },
-              { id: 1, label: 'Level 1 (Leicht)' },
-              { id: 2, label: 'Level 2 (Mittel)' },
-              { id: 3, label: 'Level 3 (Schwer)' },
+              { id: 1, label: 'Level 1' },
+              { id: 2, label: 'Level 2' },
+              { id: 3, label: 'Level 3' },
             ] as const
           ).map((tab) => (
             <button
@@ -370,14 +370,15 @@ export const TrainingView: React.FC<TrainingViewProps> = ({
               }}
               className={`px-3 py-1.5 rounded-md text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                 difficultyFilter === tab.id
-                  ? 'bg-[#1A1C21] text-[#F7F8F8] border border-[#222327]'
-                  : 'text-[#8A8F98] hover:text-[#F7F8F8] border border-transparent'
+                  ? 'bg-[#FFFDF8] text-[#241E18] shadow-2xs'
+                  : 'text-[#5B5146] hover:text-[#241E18]'
               }`}
             >
               {tab.label}
             </button>
           ))}
         </div>
+
         {/* IQB Pool 2026 Toggle */}
         <button
           type="button"
@@ -386,10 +387,10 @@ export const TrainingView: React.FC<TrainingViewProps> = ({
             setCurrentIndex(0);
             resetQuestionUiState();
           }}
-          className={`px-3 py-2 rounded-lg text-xs font-mono border transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+          className={`px-3 py-2 rounded-lg text-xs font-mono font-medium border transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
             onlyIqbFilter
-              ? 'bg-[#5E6AD2] border-[#5E6AD2] text-[#F7F8F8]'
-              : 'bg-[#121316] border-[#222327] text-[#8A8F98] hover:text-[#F7F8F8]'
+              ? 'bg-[#B85021] border-[#B85021] text-[#FFFDF8]'
+              : 'bg-[#FFFDF8] border-[#E2D9C8] text-[#5B5146] hover:text-[#241E18] hover:bg-[#F3EDE2]'
           }`}
         >
           IQB Pool 2026 ({QUESTIONS.filter((q) => Boolean(q.source)).length})
@@ -398,8 +399,8 @@ export const TrainingView: React.FC<TrainingViewProps> = ({
 
       {/* Aufgaben-Interface */}
       {!activeQuestion ? (
-        <div className="bg-[#121316] border border-[#222327] rounded-xl p-8 text-center space-y-3">
-          <p className="text-sm font-medium text-[#F7F8F8]">
+        <div className="bg-[#FFFDF8] border border-[#E2D9C8] rounded-xl p-8 text-center space-y-3">
+          <p className="text-sm font-medium text-[#241E18]">
             Keine Aufgaben für diese Filterauswahl gefunden.
           </p>
           <button
@@ -413,7 +414,7 @@ export const TrainingView: React.FC<TrainingViewProps> = ({
               setCurrentIndex(0);
               resetQuestionUiState();
             }}
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#1A1C21] hover:bg-[#222327] border border-[#222327] text-xs font-medium text-[#F7F8F8] cursor-pointer"
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#F3EDE2] hover:bg-[#EFE8DA] border border-[#E2D9C8] text-xs font-medium text-[#241E18] cursor-pointer"
           >
             <RotateCcw className="w-3.5 h-3.5" />
             <span>Filter zurücksetzen</span>
@@ -437,12 +438,12 @@ export const TrainingView: React.FC<TrainingViewProps> = ({
                   title={q.title}
                   className={`px-2.5 py-1.5 rounded-md font-mono text-xs border transition-colors shrink-0 tabular-nums cursor-pointer ${
                     isCurrent
-                      ? 'bg-[#5E6AD2] border-[#5E6AD2] text-[#F7F8F8]'
+                      ? 'bg-[#B85021] border-[#B85021] text-[#FFFDF8] font-semibold'
                       : saved?.correct
-                      ? 'bg-[#26B562]/10 border-[#26B562]/30 text-[#26B562] hover:bg-[#26B562]/20'
+                      ? 'bg-[#EEF7F1] border-[#B8DFC7] text-[#1E5B3D] hover:bg-[#DFEFE5]'
                       : saved && !saved.correct
-                      ? 'bg-[#EB5757]/10 border-[#EB5757]/30 text-[#EB5757] hover:bg-[#EB5757]/20'
-                      : 'bg-[#121316] border-[#222327] text-[#8A8F98] hover:text-[#F7F8F8]'
+                      ? 'bg-[#FDF0EE] border-[#F2C0BA] text-[#962B1F] hover:bg-[#FADCD8]'
+                      : 'bg-[#FFFDF8] border-[#E2D9C8] text-[#5B5146] hover:text-[#241E18] hover:bg-[#F3EDE2]'
                   }`}
                 >
                   {String(idx + 1).padStart(2, '0')}
@@ -452,21 +453,26 @@ export const TrainingView: React.FC<TrainingViewProps> = ({
           </div>
 
           {/* Aktive Aufgabe Card */}
-          <div className="bg-[#121316] border border-[#222327] rounded-xl p-5 sm:p-6 space-y-5">
+          <div
+            key={activeQuestion.id}
+            className="bg-[#FFFDF8] border border-[#E2D9C8] rounded-xl p-5 sm:p-6 space-y-5 animate-panel-enter"
+          >
             {/* Aufgaben-Metadaten */}
-            <div className="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-[#222327]">
-              <div className="flex flex-wrap items-center gap-2 text-xs text-[#8A8F98]">
-                <span className="font-mono text-[#F7F8F8] font-medium tabular-nums">
+            <div className="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-[#E2D9C8]">
+              <div className="flex flex-wrap items-center gap-2 text-xs text-[#837769]">
+                <span className="font-mono text-[#241E18] font-semibold tabular-nums">
                   Aufgabe {currentIndex + 1} / {filteredQuestions.length}
                 </span>
                 {relatedTopic && (
                   <>
                     <span aria-hidden="true">·</span>
-                    <span className="font-mono text-[#5E6AD2]">{relatedTopic.code}</span>
+                    <span className="font-mono font-semibold text-[#B85021]">
+                      {relatedTopic.code}
+                    </span>
                   </>
                 )}
                 <span aria-hidden="true">·</span>
-                <span className="text-[#5E6AD2] font-medium">
+                <span className="font-medium text-[#5B5146]">
                   {CATEGORY_LABELS[activeQuestion.category]}
                 </span>
                 <span aria-hidden="true">·</span>
@@ -478,11 +484,11 @@ export const TrainingView: React.FC<TrainingViewProps> = ({
               </div>
 
               {user.solvedQuestions[activeQuestion.id] && (
-                <div className="text-xs font-mono">
+                <div className="text-xs font-mono font-medium">
                   {user.solvedQuestions[activeQuestion.id].correct ? (
-                    <span className="text-[#26B562]">Zuletzt richtig</span>
+                    <span className="text-[#26734D]">Zuletzt richtig</span>
                   ) : (
-                    <span className="text-[#EB5757]">Wiederholung empfohlen</span>
+                    <span className="text-[#B93829]">Wiederholung empfohlen</span>
                   )}
                 </div>
               )}
@@ -490,17 +496,17 @@ export const TrainingView: React.FC<TrainingViewProps> = ({
 
             {/* Aufgabenstellung */}
             <div className="space-y-3">
-              <div className="flex flex-wrap items-center gap-2">
-                <h2 className="text-base sm:text-lg font-semibold text-[#F7F8F8]">
+              <div className="flex flex-wrap items-baseline gap-2.5">
+                <h2 className="text-base sm:text-lg font-semibold text-[#241E18]">
                   {activeQuestion.title}
                 </h2>
                 {activeQuestion.source && (
-                  <span className="font-mono text-[10px] text-[#5E6AD2] bg-[#5E6AD2]/10 border border-[#5E6AD2]/30 px-2 py-0.5 rounded">
-                    {activeQuestion.source}
+                  <span className="font-mono text-[11px] font-medium text-[#B85021]">
+                    · {activeQuestion.source}
                   </span>
                 )}
               </div>
-              <div className="text-sm text-[#F7F8F8]/95 leading-relaxed whitespace-pre-line bg-[#08090A] border border-[#222327] rounded-lg p-4">
+              <div className="text-sm text-[#241E18] leading-relaxed whitespace-pre-line bg-[#F3EDE2] border border-[#E2D9C8] rounded-lg p-4">
                 <MathText text={activeQuestion.prompt} />
               </div>
               {activeQuestion.diagram && <QuestionDiagram diagram={activeQuestion.diagram} />}
@@ -509,13 +515,13 @@ export const TrainingView: React.FC<TrainingViewProps> = ({
                 <button
                   type="button"
                   onClick={() => setShowHint((prev) => !prev)}
-                  className="inline-flex items-center gap-1.5 text-xs text-[#8A8F98] hover:text-[#F7F8F8] transition-colors cursor-pointer"
+                  className="inline-flex items-center gap-1.5 text-xs font-medium text-[#837769] hover:text-[#241E18] transition-colors cursor-pointer"
                 >
-                  <Lightbulb className="w-3.5 h-3.5 text-[#F2C94C]" />
+                  <Lightbulb className="w-3.5 h-3.5 text-[#B4690E]" />
                   <span>{showHint ? 'Hinweis ausblenden' : 'Tipp anzeigen'}</span>
                 </button>
                 {showHint && (
-                  <div className="mt-2 p-3 rounded-lg bg-[#F2C94C]/10 border border-[#F2C94C]/25 text-xs text-[#F7F8F8]/90">
+                  <div className="mt-2 p-3 rounded-lg bg-[#FDF5E6] border border-[#F2D69B] text-xs text-[#6B4414] animate-panel-enter">
                     <MathText text={activeQuestion.hint} />
                   </div>
                 )}
@@ -531,18 +537,18 @@ export const TrainingView: React.FC<TrainingViewProps> = ({
                     const isCorrectOpt = opt.id === activeQuestion.correctOptionId;
 
                     let optionStyle =
-                      'bg-[#08090A] border-[#222327] text-[#F7F8F8] hover:bg-[#1A1C21]';
+                      'bg-[#F3EDE2] border-[#E2D9C8] text-[#241E18] hover:bg-[#EFE8DA]';
 
                     if (revealedSolution) {
                       if (isCorrectOpt) {
-                        optionStyle = 'bg-[#26B562]/15 border-[#26B562]/50 text-[#F7F8F8]';
+                        optionStyle = 'bg-[#EEF7F1] border-[#26734D] text-[#241E18]';
                       } else if (isSelected && !isCorrectOpt) {
-                        optionStyle = 'bg-[#EB5757]/15 border-[#EB5757]/50 text-[#F7F8F8]';
+                        optionStyle = 'bg-[#FDF0EE] border-[#B93829] text-[#241E18]';
                       } else {
-                        optionStyle = 'bg-[#08090A] border-[#222327] text-[#8A8F98] opacity-70';
+                        optionStyle = 'bg-[#F3EDE2] border-[#E2D9C8] text-[#A79B8D] opacity-75';
                       }
                     } else if (isSelected) {
-                      optionStyle = 'bg-[#5E6AD2]/15 border-[#5E6AD2] text-[#F7F8F8]';
+                      optionStyle = 'bg-[#FDF1E9] border-[#B85021] text-[#241E18]';
                     }
 
                     return (
@@ -556,7 +562,7 @@ export const TrainingView: React.FC<TrainingViewProps> = ({
                         }`}
                       >
                         <div className="flex items-center gap-3 min-w-0">
-                          <span className="font-mono text-xs uppercase text-[#8A8F98] shrink-0">
+                          <span className="font-mono text-xs font-semibold uppercase text-[#837769] shrink-0">
                             {opt.id})
                           </span>
                           <span className="leading-relaxed">
@@ -564,10 +570,10 @@ export const TrainingView: React.FC<TrainingViewProps> = ({
                           </span>
                         </div>
                         {revealedSolution && isCorrectOpt && (
-                          <CheckCircle2 className="w-4 h-4 text-[#26B562] shrink-0" />
+                          <CheckCircle2 className="w-4 h-4 text-[#26734D] shrink-0" />
                         )}
                         {revealedSolution && isSelected && !isCorrectOpt && (
-                          <XCircle className="w-4 h-4 text-[#EB5757] shrink-0" />
+                          <XCircle className="w-4 h-4 text-[#B93829] shrink-0" />
                         )}
                       </button>
                     );
@@ -579,7 +585,7 @@ export const TrainingView: React.FC<TrainingViewProps> = ({
                     type="button"
                     disabled={!selectedOptionId}
                     onClick={handleCheckMc}
-                    className="px-4 py-2.5 rounded-lg bg-[#5E6AD2] hover:bg-[#5E6AD2]/90 disabled:opacity-40 disabled:cursor-not-allowed text-xs font-medium text-[#F7F8F8] transition-colors cursor-pointer"
+                    className="px-4 py-2.5 rounded-lg bg-[#B85021] hover:bg-[#9C4118] disabled:opacity-40 disabled:cursor-not-allowed text-xs font-medium text-[#FFFDF8] transition-colors cursor-pointer"
                   >
                     Antwort prüfen
                   </button>
@@ -589,7 +595,7 @@ export const TrainingView: React.FC<TrainingViewProps> = ({
               <div className="space-y-3">
                 <label
                   htmlFor="free-text-answer"
-                  className="block text-xs font-medium text-[#8A8F98]"
+                  className="block text-xs font-medium text-[#5B5146]"
                 >
                   Dein Rechenweg / Ergebnis (Notizfeld)
                 </label>
@@ -599,14 +605,14 @@ export const TrainingView: React.FC<TrainingViewProps> = ({
                   value={freeTextInput}
                   onChange={(e) => setFreeTextInput(e.target.value)}
                   placeholder="Schreibe hier deine Zwischenschritte oder dein Endergebnis auf, bevor du mit der Musterlösung vergleichst..."
-                  className="w-full bg-[#08090A] border border-[#222327] focus:border-[#5E6AD2] focus:outline-none rounded-lg p-3.5 text-sm text-[#F7F8F8] placeholder:text-[#4A4C52]"
+                  className="w-full bg-[#F3EDE2] border border-[#E2D9C8] focus:bg-[#FFFDF8] focus:border-[#B85021] focus:outline-none rounded-lg p-3.5 text-sm text-[#241E18] placeholder:text-[#A79B8D]"
                 />
 
                 {!revealedSolution && (
                   <button
                     type="button"
                     onClick={handleCompareFreeText}
-                    className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-[#5E6AD2] hover:bg-[#5E6AD2]/90 text-xs font-medium text-[#F7F8F8] transition-colors cursor-pointer"
+                    className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-[#B85021] hover:bg-[#9C4118] text-xs font-medium text-[#FFFDF8] transition-colors cursor-pointer"
                   >
                     <span>Musterlösung vergleichen</span>
                     <ChevronRight className="w-3.5 h-3.5" />
@@ -617,14 +623,13 @@ export const TrainingView: React.FC<TrainingViewProps> = ({
 
             {/* Lösungsbereich nach Aufdecken */}
             {revealedSolution && (
-              <div className="pt-4 border-t border-[#222327] space-y-5">
-                {/* Sofortiges Feedback (MC) oder Selbstbewertung (Freitext) */}
+              <div className="pt-4 border-t border-[#E2D9C8] space-y-5 animate-panel-enter">
                 {activeQuestion.type === 'multiple-choice' && evaluatedCorrect !== null ? (
                   <div
                     className={`p-3.5 rounded-lg border flex items-center gap-2.5 text-xs font-medium ${
                       evaluatedCorrect
-                        ? 'bg-[#26B562]/10 border-[#26B562]/30 text-[#26B562]'
-                        : 'bg-[#EB5757]/10 border-[#EB5757]/30 text-[#EB5757]'
+                        ? 'bg-[#EEF7F1] border-[#B8DFC7] text-[#1E5B3D]'
+                        : 'bg-[#FDF0EE] border-[#F2C0BA] text-[#962B1F]'
                     }`}
                   >
                     {evaluatedCorrect ? (
@@ -635,14 +640,16 @@ export const TrainingView: React.FC<TrainingViewProps> = ({
                     ) : (
                       <>
                         <XCircle className="w-4 h-4 shrink-0" />
-                        <span>Noch nicht ganz richtig. Geh den Lösungsweg Schritt für Schritt durch.</span>
+                        <span>
+                          Noch nicht ganz richtig. Geh den Lösungsweg Schritt für Schritt durch.
+                        </span>
                       </>
                     )}
                   </div>
                 ) : (
-                  <div className="p-4 rounded-lg bg-[#08090A] border border-[#222327] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                    <div className="flex items-center gap-2 text-xs text-[#F7F8F8]">
-                      <HelpCircle className="w-4 h-4 text-[#5E6AD2] shrink-0" />
+                  <div className="p-4 rounded-lg bg-[#F3EDE2] border border-[#E2D9C8] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div className="flex items-center gap-2 text-xs font-medium text-[#241E18]">
+                      <HelpCircle className="w-4 h-4 text-[#B85021] shrink-0" />
                       <span>Wie stimmig war dein Rechenweg mit der Musterlösung?</span>
                     </div>
                     <div className="flex items-center gap-2">
@@ -651,8 +658,8 @@ export const TrainingView: React.FC<TrainingViewProps> = ({
                         onClick={() => handleSelfAssessFreeText(true)}
                         className={`px-3 py-1.5 rounded-md text-xs font-medium border transition-colors cursor-pointer ${
                           evaluatedCorrect === true
-                            ? 'bg-[#26B562]/20 border-[#26B562] text-[#26B562]'
-                            : 'bg-[#121316] border-[#222327] text-[#8A8F98] hover:text-[#F7F8F8]'
+                            ? 'bg-[#EEF7F1] border-[#26734D] text-[#1E5B3D]'
+                            : 'bg-[#FFFDF8] border-[#E2D9C8] text-[#5B5146] hover:text-[#241E18]'
                         }`}
                       >
                         Richtig gelöst
@@ -662,8 +669,8 @@ export const TrainingView: React.FC<TrainingViewProps> = ({
                         onClick={() => handleSelfAssessFreeText(false)}
                         className={`px-3 py-1.5 rounded-md text-xs font-medium border transition-colors cursor-pointer ${
                           evaluatedCorrect === false
-                            ? 'bg-[#EB5757]/20 border-[#EB5757] text-[#EB5757]'
-                            : 'bg-[#121316] border-[#222327] text-[#8A8F98] hover:text-[#F7F8F8]'
+                            ? 'bg-[#FDF0EE] border-[#B93829] text-[#962B1F]'
+                            : 'bg-[#FFFDF8] border-[#E2D9C8] text-[#5B5146] hover:text-[#241E18]'
                         }`}
                       >
                         Noch unsicher / Falsch
@@ -674,50 +681,62 @@ export const TrainingView: React.FC<TrainingViewProps> = ({
 
                 {/* Vollständiger Lösungsweg */}
                 <div className="space-y-3">
-                  <h3 className="text-xs font-mono uppercase tracking-wider text-[#8A8F98]">
+                  <h3 className="text-xs font-mono uppercase tracking-wider text-[#837769]">
                     Vollständiger Lösungsweg
                   </h3>
                   {activeQuestion.solutionSteps.map((step, idx) => (
                     <div
                       key={idx}
-                      className="p-4 rounded-lg bg-[#08090A] border border-[#222327] space-y-2"
+                      className="p-4 rounded-lg bg-[#F3EDE2] border border-[#E2D9C8] space-y-2"
                     >
                       <div className="flex items-center gap-2">
-                        <span className="font-mono text-xs text-[#5E6AD2] font-semibold">
+                        <span className="font-mono text-xs text-[#B85021] font-semibold">
                           0{idx + 1}.
                         </span>
-                        <span className="text-xs font-semibold text-[#F7F8F8]">{step.title}</span>
+                        <span className="text-xs font-semibold text-[#241E18]">{step.title}</span>
                       </div>
-                      <p className="text-xs text-[#8A8F98] leading-relaxed">
+                      <p className="text-xs text-[#5B5146] leading-relaxed">
                         <MathText text={step.explanation} />
                       </p>
                       {step.math && <MathBlock latex={step.math} />}
                     </div>
                   ))}
-                  <div className="p-3.5 rounded-lg bg-[#1A1C21] border border-[#222327] text-xs text-[#F7F8F8] whitespace-pre-line">
-                    <span className="font-semibold text-[#5E6AD2] mr-2">Endergebnis:</span>
+                  <div className="p-3.5 rounded-lg bg-[#FDF1E9] border border-[#F0C9B5] text-xs text-[#241E18] whitespace-pre-line">
+                    <span className="font-semibold text-[#B85021] mr-2">Endergebnis:</span>
                     <MathText text={activeQuestion.finalAnswer} />
                   </div>
                 </div>
 
                 {/* Konfidenz-Abfrage */}
                 {evaluatedCorrect !== null && (
-                  <div className="p-4 rounded-lg bg-[#08090A] border border-[#222327] space-y-3">
+                  <div className="p-4 rounded-lg bg-[#F3EDE2] border border-[#E2D9C8] space-y-3">
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                       <div>
-                        <div className="text-xs font-medium text-[#F7F8F8]">
+                        <div className="text-xs font-semibold text-[#241E18]">
                           Wie schwer fiel dir diese Aufgabe?
                         </div>
-                        <div className="text-[11px] text-[#8A8F98]">
+                        <div className="text-[11px] text-[#837769]">
                           Speichert deinen Lernstand und steuert die nächste Stufen-Empfehlung.
                         </div>
                       </div>
                       <div className="flex items-center gap-2">
                         {(
                           [
-                            { id: 'leicht', label: 'Leicht', active: 'bg-[#26B562]/20 border-[#26B562] text-[#26B562]' },
-                            { id: 'mittel', label: 'Mittel', active: 'bg-[#F2C94C]/20 border-[#F2C94C] text-[#F2C94C]' },
-                            { id: 'schwer', label: 'Schwer', active: 'bg-[#EB5757]/20 border-[#EB5757] text-[#EB5757]' },
+                            {
+                              id: 'leicht',
+                              label: 'Leicht',
+                              active: 'bg-[#EEF7F1] border-[#26734D] text-[#1E5B3D]',
+                            },
+                            {
+                              id: 'mittel',
+                              label: 'Mittel',
+                              active: 'bg-[#FDF5E6] border-[#B4690E] text-[#8A4F09]',
+                            },
+                            {
+                              id: 'schwer',
+                              label: 'Schwer',
+                              active: 'bg-[#FDF0EE] border-[#B93829] text-[#962B1F]',
+                            },
                           ] as const
                         ).map((rating) => (
                           <button
@@ -727,7 +746,7 @@ export const TrainingView: React.FC<TrainingViewProps> = ({
                             className={`px-3 py-1.5 rounded-md text-xs font-medium border transition-colors cursor-pointer ${
                               selectedConfidence === rating.id
                                 ? rating.active
-                                : 'bg-[#121316] border-[#222327] text-[#8A8F98] hover:text-[#F7F8F8]'
+                                : 'bg-[#FFFDF8] border-[#E2D9C8] text-[#5B5146] hover:text-[#241E18]'
                             }`}
                           >
                             {rating.label}
@@ -738,16 +757,16 @@ export const TrainingView: React.FC<TrainingViewProps> = ({
 
                     {/* Adaptive Stufen-Empfehlung */}
                     {adaptiveSuggestion && (
-                      <div className="pt-3 border-t border-[#222327] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                        <p className="text-xs text-[#8A8F98]">{adaptiveSuggestion.text}</p>
+                      <div className="pt-3 border-t border-[#E2D9C8] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <p className="text-xs text-[#5B5146]">{adaptiveSuggestion.text}</p>
                         <div className="flex flex-wrap items-center gap-2 shrink-0">
                           {adaptiveSuggestion.mode === 'reinforce' && relatedTopic && (
                             <button
                               type="button"
                               onClick={() => onOpenTopic(relatedTopic.id)}
-                              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-[#121316] hover:bg-[#1A1C21] border border-[#222327] text-xs font-medium text-[#F7F8F8] cursor-pointer"
+                              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-[#FFFDF8] hover:bg-[#EFE8DA] border border-[#E2D9C8] text-xs font-medium text-[#241E18] cursor-pointer"
                             >
-                              <BookOpen className="w-3.5 h-3.5 text-[#5E6AD2]" />
+                              <BookOpen className="w-3.5 h-3.5 text-[#B85021]" />
                               <span>Theorie: {relatedTopic.code}</span>
                             </button>
                           )}
@@ -755,7 +774,7 @@ export const TrainingView: React.FC<TrainingViewProps> = ({
                             <button
                               type="button"
                               onClick={() => jumpToQuestion(adaptiveSuggestion.targetQuestion!)}
-                              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-[#5E6AD2]/15 hover:bg-[#5E6AD2]/25 border border-[#5E6AD2]/40 text-xs font-medium text-[#F7F8F8] cursor-pointer"
+                              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-[#FDF1E9] hover:bg-[#FAE4D6] border border-[#F0C9B5] text-xs font-semibold text-[#B85021] cursor-pointer"
                             >
                               <span>
                                 Zu Level {adaptiveSuggestion.targetQuestion.difficulty} wechseln
@@ -775,9 +794,9 @@ export const TrainingView: React.FC<TrainingViewProps> = ({
                     <button
                       type="button"
                       onClick={() => onOpenTopic(relatedTopic.id)}
-                      className="inline-flex items-center gap-1.5 text-xs text-[#8A8F98] hover:text-[#F7F8F8] transition-colors cursor-pointer"
+                      className="inline-flex items-center gap-1.5 text-xs font-medium text-[#5B5146] hover:text-[#B85021] transition-colors cursor-pointer"
                     >
-                      <BookOpen className="w-3.5 h-3.5 text-[#5E6AD2]" />
+                      <BookOpen className="w-3.5 h-3.5 text-[#B85021]" />
                       <span>Passendes Theorie-Kapitel: {relatedTopic.title}</span>
                     </button>
                   ) : (
@@ -787,7 +806,7 @@ export const TrainingView: React.FC<TrainingViewProps> = ({
                   <button
                     type="button"
                     onClick={handleNextQuestion}
-                    className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#5E6AD2] hover:bg-[#5E6AD2]/90 text-xs font-medium text-[#F7F8F8] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                    className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#B85021] hover:bg-[#9C4118] text-xs font-medium text-[#FFFDF8] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
                   >
                     <span>Nächste Aufgabe</span>
                     <ArrowRight className="w-3.5 h-3.5" />
