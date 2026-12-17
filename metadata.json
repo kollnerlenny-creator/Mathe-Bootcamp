@@ -1,0 +1,6 @@
+{
+  "name": "ABI27 // MATHE-LK",
+  "description": "Abitur-Vorbereitungsplattform für den Leistungskurs Mathematik in Sachsen (Prüfungsjahr 2027) mit Theorie-Lehrbuch, Trainingscenter und Fortschritts-Tracking.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
