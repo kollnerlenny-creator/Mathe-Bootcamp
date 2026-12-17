@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Loader2 } from 'lucide-react';
 import { AnalyticsView } from './components/AnalyticsView';
 import { AuthScreen } from './components/AuthScreen';
@@ -18,12 +18,22 @@ import {
   UserProgress,
 } from './types';
 
+const ROUTE_ORDER: Record<NavRoute, number> = {
+  dashboard: 0,
+  theory: 1,
+  plan: 2,
+  training: 3,
+  analytics: 4,
+};
+
 export default function App() {
   const [user, setUser] = useState<UserProgress | null>(null);
   const [authReady, setAuthReady] = useState(false);
   const [fatalError, setFatalError] = useState<Error | null>(null);
 
   const [activeRoute, setActiveRoute] = useState<NavRoute>('dashboard');
+  const [routeDirection, setRouteDirection] = useState<'forward' | 'backward'>('forward');
+  const activeRouteRef = useRef<NavRoute>('dashboard');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
 
@@ -82,10 +92,18 @@ export default function App() {
     }
   };
 
+  const navigateTo = useCallback((nextRoute: NavRoute) => {
+    setRouteDirection(
+      ROUTE_ORDER[nextRoute] >= ROUTE_ORDER[activeRouteRef.current] ? 'forward' : 'backward'
+    );
+    activeRouteRef.current = nextRoute;
+    setActiveRoute(nextRoute);
+  }, []);
+
   const handleLogout = async () => {
     await authService.logout();
     setUser(null);
-    setActiveRoute('dashboard');
+    navigateTo('dashboard');
     setSelectedTopicId(null);
   };
 
@@ -128,40 +146,40 @@ export default function App() {
   const handleOpenTopic = (topicId: string) => {
     setTheoryViewMode('topics');
     setSelectedTopicId(topicId);
-    setActiveRoute('theory');
+    navigateTo('theory');
   };
 
   const handleOpenCategoryTheory = (category: Category) => {
     setTheoryViewMode('topics');
     setTheoryCategory(category);
     setSelectedTopicId(null);
-    setActiveRoute('theory');
+    navigateTo('theory');
   };
 
   const handleOpenChecklist = () => {
     setSelectedTopicId(null);
     setTheoryViewMode('checklist');
-    setActiveRoute('theory');
+    navigateTo('theory');
   };
 
   const handleStartTopicTraining = (topic: Topic) => {
     setTrainingCategory(topic.category);
     setTrainingTopicId(topic.id);
     setInitialQuestionId(null);
-    setActiveRoute('training');
+    navigateTo('training');
   };
 
   const handleStartCategoryTraining = (category: Category) => {
     setTrainingCategory(category);
     setTrainingTopicId('all');
     setInitialQuestionId(null);
-    setActiveRoute('training');
+    navigateTo('training');
   };
 
   const handleSelectQuestionFromSearch = (questionId: string) => {
     setTrainingTopicId('all');
     setInitialQuestionId(questionId);
-    setActiveRoute('training');
+    navigateTo('training');
   };
 
   const clearInitialQuestion = useCallback(() => {
@@ -191,7 +209,7 @@ export default function App() {
       <Sidebar
         activeRoute={activeRoute}
         onNavigate={(route) => {
-          setActiveRoute(route);
+          navigateTo(route);
           if (route !== 'theory') {
             setSelectedTopicId(null);
           } else {
@@ -212,10 +230,12 @@ export default function App() {
       />
 
       {/* Main Content Area */}
-      <main className="flex-1 w-full">
+      <main className="flex-1 w-full overflow-x-clip">
         <div
-          key={`${activeRoute}-${activeRoute === 'theory' ? theoryViewMode : ''}`}
-          className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 animate-view-enter"
+          key={activeRoute}
+          className={`max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 ${
+            routeDirection === 'forward' ? 'animate-page-forward' : 'animate-page-backward'
+          }`}
         >
           {activeRoute === 'dashboard' && (
             <DashboardView
@@ -224,13 +244,13 @@ export default function App() {
               onOpenTopic={handleOpenTopic}
               onOpenCategoryTheory={handleOpenCategoryTheory}
               onOpenChecklist={handleOpenChecklist}
-              onNavigatePlan={() => setActiveRoute('plan')}
+              onNavigatePlan={() => navigateTo('plan')}
               onNavigateTraining={() => {
                 setTrainingCategory('all');
                 setTrainingTopicId('all');
-                setActiveRoute('training');
+                navigateTo('training');
               }}
-              onNavigateAnalytics={() => setActiveRoute('analytics')}
+              onNavigateAnalytics={() => navigateTo('analytics')}
             />
           )}
 

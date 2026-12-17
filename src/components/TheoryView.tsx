@@ -55,6 +55,11 @@ type LevelFilter = 'all' | DifficultyLevel;
 
 const CATEGORIES_ORDER: Category[] = ['analysis', 'geometrie', 'stochastik'];
 const LEVELS_ORDER: DifficultyLevel[] = [1, 2, 3];
+const MODE_ORDER: Record<TheoryViewMode, number> = {
+  topics: 0,
+  checklist: 1,
+  formulas: 2,
+};
 
 const CategoryArtwork: React.FC<{ category: Category }> = ({ category }) => {
   if (category === 'analysis') {
@@ -146,6 +151,8 @@ export const TheoryView: React.FC<TheoryViewProps> = ({
   const [formulaQuery, setFormulaQuery] = useState('');
   const [checklistQuery, setChecklistQuery] = useState('');
   const [showSolution, setShowSolution] = useState(false);
+  const [topicDirection, setTopicDirection] = useState<'left' | 'right'>('right');
+  const [modeDirection, setModeDirection] = useState<'left' | 'right'>('right');
 
   const selectedTopic = useMemo(
     () => TOPICS.find((t) => t.id === selectedTopicId) ?? null,
@@ -229,9 +236,21 @@ export const TheoryView: React.FC<TheoryViewProps> = ({
   );
 
   const openChapter = (topicId: string) => {
+    if (selectedTopicId) {
+      const currIdx = orderedTopics.findIndex((t) => t.id === selectedTopicId);
+      const nextIdx = orderedTopics.findIndex((t) => t.id === topicId);
+      setTopicDirection(nextIdx >= currIdx ? 'right' : 'left');
+    } else {
+      setTopicDirection('right');
+    }
     onViewModeChange('topics');
     onSelectTopic(topicId);
     setShowSolution(false);
+  };
+
+  const switchViewMode = (nextMode: TheoryViewMode) => {
+    setModeDirection(MODE_ORDER[nextMode] >= MODE_ORDER[viewMode] ? 'right' : 'left');
+    onViewModeChange(nextMode);
   };
 
   // Persistent Desktop Themenbaum Sidebar
@@ -243,7 +262,7 @@ export const TheoryView: React.FC<TheoryViewProps> = ({
       <div className="sticky top-20 bg-[#FFFDF8] border border-[#E2D9C8] rounded-xl overflow-hidden">
         <div className="px-4 py-3 border-b border-[#E2D9C8] bg-[#F3EDE2] flex items-center justify-between">
           <span className="text-xs font-semibold text-[#241E18]">Themenbaum (LK)</span>
-          <span className="font-mono text-[11px] text-[#837769] tabular-nums">
+          <span className="text-[11px] font-medium text-[#837769] tabular-nums">
             {user.completedTopics.length}/{TOPICS.length}
           </span>
         </div>
@@ -257,13 +276,14 @@ export const TheoryView: React.FC<TheoryViewProps> = ({
                   type="button"
                   onClick={() => {
                     onCategoryFilterChange(cat);
+                    setTopicDirection('left');
                     onSelectTopic(null);
-                    onViewModeChange('topics');
+                    switchViewMode('topics');
                   }}
-                  className="w-full px-2 py-1 flex items-center justify-between text-left text-[11px] font-semibold uppercase tracking-wider text-[#837769] hover:text-[#B85021] transition-colors cursor-pointer"
+                  className="w-full px-2 py-1 flex items-center justify-between text-left text-[11px] font-semibold uppercase tracking-wide text-[#837769] hover:text-[#B85021] transition-colors cursor-pointer"
                 >
                   <span>{cat === 'geometrie' ? 'Geometrie' : CATEGORY_LABELS[cat]}</span>
-                  <span className="font-mono text-[10px] tabular-nums">
+                  <span className="text-[10px] tabular-nums">
                     {catTopics.filter((t) => user.completedTopics.includes(t.id)).length}/
                     {catTopics.length}
                   </span>
@@ -300,8 +320,8 @@ export const TheoryView: React.FC<TheoryViewProps> = ({
                           )}
                         </span>
                         <div className="min-w-0 flex-1">
-                          <div className="flex items-center gap-1.5 text-[10px] font-mono text-[#837769]">
-                            <span className={isSelected ? 'text-[#B85021] font-semibold' : ''}>
+                          <div className="flex items-center gap-1.5 text-[10px] text-[#837769]">
+                            <span className={isSelected ? 'text-[#B85021] font-semibold' : 'font-medium'}>
                               {topic.code}
                             </span>
                             <span aria-hidden="true">·</span>
@@ -339,7 +359,13 @@ export const TheoryView: React.FC<TheoryViewProps> = ({
       <div className="flex items-start gap-6 lg:gap-8">
         {renderCurriculumTree()}
 
-        <div key={selectedTopic.id} className="flex-1 min-w-0 space-y-6 animate-panel-enter">
+        <div className="flex-1 min-w-0 overflow-hidden">
+        <div
+          key={selectedTopic.id}
+          className={`space-y-6 ${
+            topicDirection === 'right' ? 'animate-slide-right' : 'animate-slide-left'
+          }`}
+        >
           {/* Top Breadcrumbs, Mobile Chapter Switcher & Status Actions */}
           <div className="flex flex-col gap-3 pb-5 border-b border-[#E2D9C8]">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -347,6 +373,7 @@ export const TheoryView: React.FC<TheoryViewProps> = ({
                 <button
                   type="button"
                   onClick={() => {
+                    setTopicDirection('left');
                     onSelectTopic(null);
                     setShowSolution(false);
                   }}
@@ -358,7 +385,7 @@ export const TheoryView: React.FC<TheoryViewProps> = ({
                 <span aria-hidden="true">/</span>
                 <span>{CATEGORY_LABELS[selectedTopic.category]}</span>
                 <span aria-hidden="true">/</span>
-                <span className="font-mono text-[#241E18] font-medium">
+                <span className="text-[#241E18] font-medium">
                   {selectedTopic.code}
                 </span>
               </div>
@@ -423,7 +450,7 @@ export const TheoryView: React.FC<TheoryViewProps> = ({
           {/* Thema Header */}
           <div className="space-y-2.5">
             <div className="flex flex-wrap items-center gap-2 text-xs text-[#837769]">
-              <span className="font-mono text-[#B85021] font-semibold">
+              <span className="text-[#B85021] font-semibold">
                 {LEVEL_TITLES[selectedTopic.level]}
               </span>
               <span aria-hidden="true">·</span>
@@ -455,7 +482,7 @@ export const TheoryView: React.FC<TheoryViewProps> = ({
                         key={bIdx}
                         className="text-[13px] text-[#241E18] leading-relaxed flex gap-2"
                       >
-                        <span className="text-[#B85021] font-mono shrink-0">›</span>
+                        <span className="text-[#B85021] font-semibold shrink-0">›</span>
                         <span>
                           <MathText text={bullet} />
                         </span>
@@ -498,7 +525,7 @@ export const TheoryView: React.FC<TheoryViewProps> = ({
           <section className="bg-[#FFFDF8] border border-[#E2D9C8] rounded-xl p-5 sm:p-6 space-y-4">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
-                <div className="text-xs font-mono text-[#B85021] font-medium mb-1">
+                <div className="text-xs text-[#B85021] font-semibold mb-1">
                   Musterbeispiel · Sachsen LK
                 </div>
                 <h2 className="text-base font-semibold text-[#241E18]">
@@ -530,15 +557,16 @@ export const TheoryView: React.FC<TheoryViewProps> = ({
             </div>
 
             {showSolution && (
-              <div className="space-y-3 pt-2 animate-panel-enter">
+              <div className="space-y-3 pt-2 animate-slide-down">
                 {selectedTopic.example.steps.map((step, idx) => (
                   <div
                     key={idx}
-                    className="p-4 rounded-lg bg-[#F3EDE2] border border-[#E2D9C8] space-y-2"
+                    className="p-4 rounded-lg bg-[#F3EDE2] border border-[#E2D9C8] space-y-2 animate-stagger"
+                    style={{ '--stagger-delay': `${Math.min(idx * 45, 220)}ms` } as React.CSSProperties}
                   >
                     <div className="flex items-center gap-2.5">
-                      <span className="font-mono text-xs font-semibold text-[#B85021] tabular-nums">
-                        0{idx + 1}.
+                      <span className="text-xs font-semibold text-[#B85021] tabular-nums">
+                        {idx + 1}.
                       </span>
                       <h3 className="text-xs font-semibold text-[#241E18]">{step.title}</h3>
                     </div>
@@ -583,7 +611,7 @@ export const TheoryView: React.FC<TheoryViewProps> = ({
                     <Play className="w-4 h-4 fill-current ml-0.5" />
                   </div>
                 </div>
-                <span className="absolute bottom-2 right-2 font-mono text-[10px] px-1.5 py-0.5 rounded bg-[#FFFDF8]/95 border border-[#E2D9C8] text-[#241E18] tabular-nums">
+                <span className="absolute bottom-2 right-2 text-[10px] font-medium px-1.5 py-0.5 rounded bg-[#FFFDF8]/95 border border-[#E2D9C8] text-[#241E18] tabular-nums">
                   {selectedTopic.video.duration}
                 </span>
               </a>
@@ -617,7 +645,7 @@ export const TheoryView: React.FC<TheoryViewProps> = ({
 
             <div className="bg-[#FFFDF8] border border-[#E2D9C8] rounded-xl p-5 flex flex-col justify-between gap-4">
               <div>
-                <div className="text-xs font-mono text-[#B85021] font-medium mb-1">
+                <div className="text-xs text-[#B85021] font-semibold mb-1">
                   Kapitel-Navigation
                 </div>
                 <h3 className="text-sm font-semibold text-[#241E18] mb-1">
@@ -667,6 +695,7 @@ export const TheoryView: React.FC<TheoryViewProps> = ({
             </div>
           </div>
         </div>
+        </div>
       </div>
     );
   }
@@ -678,10 +707,10 @@ export const TheoryView: React.FC<TheoryViewProps> = ({
     <div className="flex items-start gap-6 lg:gap-8">
       {renderCurriculumTree()}
 
-      <div className="flex-1 min-w-0 space-y-6">
+      <div className="flex-1 min-w-0 space-y-6 overflow-hidden">
         <header className="pb-5 border-b border-[#E2D9C8] flex flex-col sm:flex-row sm:items-end justify-between gap-4">
           <div>
-            <div className="flex items-center gap-2 text-xs font-mono text-[#B85021] font-medium mb-1.5">
+            <div className="flex items-center gap-2 text-xs text-[#B85021] font-semibold mb-1.5">
               <BookOpen className="w-3.5 h-3.5" />
               <span>Theorie-Lehrbuch & LK-Formelsammlung</span>
             </div>
@@ -697,7 +726,7 @@ export const TheoryView: React.FC<TheoryViewProps> = ({
           <div className="flex items-center gap-1 p-1 rounded-lg bg-[#ECE4D6] border border-[#E2D9C8] self-start sm:self-auto overflow-x-auto max-w-full">
             <button
               type="button"
-              onClick={() => onViewModeChange('topics')}
+              onClick={() => switchViewMode('topics')}
               className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                 viewMode === 'topics'
                   ? 'bg-[#FFFDF8] text-[#241E18] shadow-2xs'
@@ -709,7 +738,7 @@ export const TheoryView: React.FC<TheoryViewProps> = ({
             </button>
             <button
               type="button"
-              onClick={() => onViewModeChange('checklist')}
+              onClick={() => switchViewMode('checklist')}
               className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                 viewMode === 'checklist'
                   ? 'bg-[#FFFDF8] text-[#241E18] shadow-2xs'
@@ -721,7 +750,7 @@ export const TheoryView: React.FC<TheoryViewProps> = ({
             </button>
             <button
               type="button"
-              onClick={() => onViewModeChange('formulas')}
+              onClick={() => switchViewMode('formulas')}
               className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                 viewMode === 'formulas'
                   ? 'bg-[#FFFDF8] text-[#241E18] shadow-2xs'
@@ -866,7 +895,12 @@ export const TheoryView: React.FC<TheoryViewProps> = ({
         </div>
 
         {viewMode === 'checklist' ? (
-          <div className="space-y-5 animate-panel-enter">
+          <div
+            key="mode-checklist"
+            className={`space-y-5 ${
+              modeDirection === 'right' ? 'animate-slide-right' : 'animate-slide-left'
+            }`}
+          >
             <div className="bg-[#FFFDF8] border border-[#E2D9C8] rounded-xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div>
                 <div className="text-xs font-semibold text-[#241E18]">
@@ -878,7 +912,7 @@ export const TheoryView: React.FC<TheoryViewProps> = ({
               </div>
               <div className="flex items-center gap-3 shrink-0">
                 <div className="text-right">
-                  <div className="font-mono text-sm font-semibold text-[#241E18] tabular-nums">
+                  <div className="text-sm font-semibold text-[#241E18] tabular-nums">
                     {coveredChecklistCount} / {CHECKLIST_ITEMS.length}
                   </div>
                   <div className="text-[11px] text-[#837769]">abgedeckt</div>
@@ -916,7 +950,7 @@ export const TheoryView: React.FC<TheoryViewProps> = ({
                       <h2 className="text-sm font-semibold text-[#241E18]">
                         {CATEGORY_LABELS[cat]}
                       </h2>
-                      <span className="font-mono text-xs text-[#837769] tabular-nums">
+                      <span className="text-xs text-[#837769] tabular-nums">
                         {catItems.length} Unterthemen
                       </span>
                     </div>
@@ -930,7 +964,7 @@ export const TheoryView: React.FC<TheoryViewProps> = ({
 
                         return (
                           <div key={lvl}>
-                            <div className="px-5 py-2 bg-[#F7F3EA] text-[11px] font-mono font-semibold text-[#B85021] border-b border-[#E2D9C8]">
+                            <div className="px-5 py-2 bg-[#F7F3EA] text-[11px] font-semibold text-[#B85021] border-b border-[#E2D9C8]">
                               {CHECKLIST_LEVEL_TITLES[lvl]}
                             </div>
                             <div className="divide-y divide-[#EFE8DA]">
@@ -964,7 +998,7 @@ export const TheoryView: React.FC<TheoryViewProps> = ({
                                     </div>
 
                                     {linkedTopic && (
-                                      <span className="inline-flex items-center gap-1 font-mono text-[11px] font-medium text-[#B85021] shrink-0 whitespace-nowrap">
+                                      <span className="inline-flex items-center gap-1 text-[11px] font-medium text-[#B85021] shrink-0 whitespace-nowrap">
                                         <span>{linkedTopic.code}</span>
                                         <ArrowRight className="w-3 h-3 transition-transform duration-150 group-hover:translate-x-0.5" />
                                       </span>
@@ -983,7 +1017,12 @@ export const TheoryView: React.FC<TheoryViewProps> = ({
             )}
           </div>
         ) : viewMode === 'formulas' ? (
-          <div className="space-y-4 animate-panel-enter">
+          <div
+            key="mode-formulas"
+            className={`space-y-4 ${
+              modeDirection === 'right' ? 'animate-slide-right' : 'animate-slide-left'
+            }`}
+          >
             {formulaGroups.length === 0 ? (
               <div className="bg-[#FFFDF8] border border-[#E2D9C8] rounded-xl p-8 text-center text-xs text-[#837769]">
                 Keine Formeln für „{formulaQuery}“ gefunden.
@@ -996,7 +1035,7 @@ export const TheoryView: React.FC<TheoryViewProps> = ({
                 >
                   <div className="flex items-center justify-between gap-3 pb-2.5 border-b border-[#E2D9C8]">
                     <div className="flex items-center gap-2 text-xs min-w-0">
-                      <span className="font-mono text-[#B85021] font-semibold shrink-0">
+                      <span className="text-[#B85021] font-semibold shrink-0">
                         {topic.code}
                       </span>
                       <span className="text-[#A79B8D]">·</span>
@@ -1053,7 +1092,14 @@ export const TheoryView: React.FC<TheoryViewProps> = ({
             </button>
           </div>
         ) : (
-          <div className="bg-[#FFFDF8] border border-[#E2D9C8] rounded-xl divide-y divide-[#E2D9C8] animate-panel-enter">
+          <div
+            key="mode-topics"
+            className={`bg-[#FFFDF8] border border-[#E2D9C8] rounded-xl divide-y divide-[#E2D9C8] ${
+              topicDirection === 'left' || modeDirection === 'left'
+                ? 'animate-slide-left'
+                : 'animate-slide-up'
+            }`}
+          >
             {filteredTopics.map((topic) => {
               const isCompleted = user.completedTopics.includes(topic.id);
               const isWeak = user.weakTopics.includes(topic.id);
@@ -1081,7 +1127,7 @@ export const TheoryView: React.FC<TheoryViewProps> = ({
                     </div>
                     <div className="min-w-0 space-y-1">
                       <div className="flex flex-wrap items-center gap-2 text-xs text-[#837769]">
-                        <span className="font-mono font-semibold text-[#B85021]">
+                        <span className="font-semibold text-[#B85021]">
                           {topic.code}
                         </span>
                         <span aria-hidden="true">·</span>
@@ -1089,7 +1135,7 @@ export const TheoryView: React.FC<TheoryViewProps> = ({
                         <span aria-hidden="true">·</span>
                         <span>{LEVEL_TITLES[topic.level]}</span>
                         <span aria-hidden="true">·</span>
-                        <span className="font-mono tabular-nums">
+                        <span className="tabular-nums">
                           {topic.formulas.length} Formeln · {solvedTopicQs}/{topicQs.length}{' '}
                           Übungen
                         </span>

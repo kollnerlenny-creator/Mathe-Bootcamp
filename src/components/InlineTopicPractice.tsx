@@ -35,6 +35,7 @@ export const InlineTopicPractice: React.FC<InlineTopicPracticeProps> = ({
 }) => {
   const topicQuestions: Question[] = QUESTIONS.filter((q) => q.relatedTopicId === topicId);
   const [activeIdx, setActiveIdx] = useState(0);
+  const [exerciseDirection, setExerciseDirection] = useState<'left' | 'right'>('right');
 
   const [selectedOptionId, setSelectedOptionId] = useState<string | null>(null);
   const [freeTextInput, setFreeTextInput] = useState('');
@@ -91,12 +92,12 @@ export const InlineTopicPractice: React.FC<InlineTopicPracticeProps> = ({
   return (
     <section
       aria-label="Direkt-Übungen zum Teilthema"
-      className="bg-[#FFFDF8] border border-[#E2D9C8] rounded-xl p-5 sm:p-6 space-y-5"
+      className="bg-[#FFFDF8] border border-[#E2D9C8] rounded-xl p-5 sm:p-6 space-y-5 overflow-hidden"
     >
       {/* Header & Exercise Tabs */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-[#E2D9C8]">
         <div>
-          <div className="flex items-center gap-2 text-xs font-mono text-[#B85021] font-medium mb-1">
+          <div className="flex items-center gap-2 text-xs text-[#B85021] font-semibold mb-1">
             <Dumbbell className="w-3.5 h-3.5" />
             <span>Direkt-Übung nach Theorie-Input</span>
           </div>
@@ -114,6 +115,7 @@ export const InlineTopicPractice: React.FC<InlineTopicPracticeProps> = ({
                 key={q.id}
                 type="button"
                 onClick={() => {
+                  setExerciseDirection(idx >= activeIdx ? 'right' : 'left');
                   setActiveIdx(idx);
                   resetUi();
                 }}
@@ -140,7 +142,7 @@ export const InlineTopicPractice: React.FC<InlineTopicPracticeProps> = ({
         <div className="flex flex-wrap items-center gap-2">
           <span className="font-semibold text-[#241E18]">{activeQuestion.title}</span>
           {activeQuestion.source && (
-            <span className="font-mono text-[11px] font-medium text-[#B85021]">
+            <span className="text-[11px] font-medium text-[#B85021]">
               · {activeQuestion.source}
             </span>
           )}
@@ -152,7 +154,7 @@ export const InlineTopicPractice: React.FC<InlineTopicPracticeProps> = ({
 
         {savedRecord && (
           <span
-            className={`font-mono text-xs font-medium ${
+            className={`text-xs font-medium ${
               savedRecord.correct ? 'text-[#26734D]' : 'text-[#B93829]'
             }`}
           >
@@ -162,7 +164,12 @@ export const InlineTopicPractice: React.FC<InlineTopicPracticeProps> = ({
       </div>
 
       {/* Prompt & optional Diagram */}
-      <div key={activeQuestion.id} className="space-y-3 animate-panel-enter">
+      <div
+        key={activeQuestion.id}
+        className={`space-y-3 ${
+          exerciseDirection === 'right' ? 'animate-slide-right' : 'animate-slide-left'
+        }`}
+      >
         <div className="text-sm text-[#241E18] leading-relaxed whitespace-pre-line bg-[#F3EDE2] border border-[#E2D9C8] rounded-lg p-4">
           <MathText text={activeQuestion.prompt} />
         </div>
@@ -180,7 +187,7 @@ export const InlineTopicPractice: React.FC<InlineTopicPracticeProps> = ({
           <span>{showHint ? 'Tipp ausblenden' : 'Tipp anzeigen'}</span>
         </button>
         {showHint && (
-          <div className="mt-2 p-3 rounded-lg bg-[#FDF5E6] border border-[#F2D69B] text-xs text-[#6B4414] animate-panel-enter">
+          <div className="mt-2 p-3 rounded-lg bg-[#FDF5E6] border border-[#F2D69B] text-xs text-[#6B4414] animate-slide-down">
             <MathText text={activeQuestion.hint} />
           </div>
         )}
@@ -218,7 +225,7 @@ export const InlineTopicPractice: React.FC<InlineTopicPracticeProps> = ({
                   }`}
                 >
                   <div className="flex items-center gap-3 min-w-0">
-                    <span className="font-mono text-xs font-semibold uppercase text-[#837769] shrink-0">
+                    <span className="text-xs font-semibold uppercase text-[#837769] shrink-0">
                       {opt.id})
                     </span>
                     <span className="leading-relaxed">
@@ -271,7 +278,7 @@ export const InlineTopicPractice: React.FC<InlineTopicPracticeProps> = ({
 
       {/* Solution & Self-Assessment */}
       {revealedSolution && (
-        <div className="pt-4 border-t border-[#E2D9C8] space-y-4 animate-panel-enter">
+        <div className="pt-4 border-t border-[#E2D9C8] space-y-4 animate-slide-up">
           {activeQuestion.type === 'multiple-choice' && evaluatedCorrect !== null ? (
             <div
               className={`p-3 rounded-lg border flex items-center gap-2 text-xs font-medium ${
@@ -329,11 +336,12 @@ export const InlineTopicPractice: React.FC<InlineTopicPracticeProps> = ({
             {activeQuestion.solutionSteps.map((step, idx) => (
               <div
                 key={idx}
-                className="p-3.5 rounded-lg bg-[#F3EDE2] border border-[#E2D9C8] space-y-1.5"
+                className="p-3.5 rounded-lg bg-[#F3EDE2] border border-[#E2D9C8] space-y-1.5 animate-stagger"
+                style={{ '--stagger-delay': `${Math.min(idx * 45, 220)}ms` } as React.CSSProperties}
               >
                 <div className="flex items-center gap-2">
-                  <span className="font-mono text-xs text-[#B85021] font-semibold">
-                    0{idx + 1}.
+                  <span className="text-xs text-[#B85021] font-semibold tabular-nums">
+                    {idx + 1}.
                   </span>
                   <span className="text-xs font-semibold text-[#241E18]">{step.title}</span>
                 </div>
@@ -396,10 +404,11 @@ export const InlineTopicPractice: React.FC<InlineTopicPracticeProps> = ({
               <button
                 type="button"
                 onClick={() => {
+                  setExerciseDirection('right');
                   setActiveIdx((prev) => prev + 1);
                   resetUi();
                 }}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#F3EDE2] hover:bg-[#EFE8DA] border border-[#E2D9C8] text-xs font-medium text-[#241E18] cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#F3EDE2] hover:bg-[#EFE8DA] border border-[#E2D9C8] text-xs font-medium text-[#241E18] transition-colors cursor-pointer"
               >
                 <span>Weiter zu Übung {activeIdx + 2}</span>
                 <ChevronRight className="w-3.5 h-3.5 text-[#B85021]" />

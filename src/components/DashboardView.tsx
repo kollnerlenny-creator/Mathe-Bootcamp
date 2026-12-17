@@ -111,7 +111,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
       {/* Header */}
       <header className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-6 border-b border-[#E2D9C8]">
         <div>
-          <p className="text-xs font-mono text-[#837769] mb-1.5">
+          <p className="text-xs font-medium text-[#837769] mb-1.5">
             Sachsen · Leistungskurs Mathematik · Komplett-Vorbereitung
           </p>
           <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-[#241E18]">
@@ -124,7 +124,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             <Calendar className="w-4 h-4 text-[#B85021] shrink-0" />
             <div className="text-xs">
               <span className="text-[#837769]">Abitur Mai 2027: </span>
-              <span className="font-mono font-semibold text-[#241E18] tabular-nums">
+              <span className="font-semibold text-[#241E18] tabular-nums">
                 {daysRemaining} Tage
               </span>
             </div>
@@ -132,7 +132,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
 
           <div className="flex items-center gap-2 px-3 py-2 rounded-lg bg-[#FFFDF8] border border-[#E2D9C8]">
             <Flame className="w-4 h-4 text-[#B4690E] shrink-0" />
-            <span className="font-mono text-xs font-semibold text-[#241E18] tabular-nums">
+            <span className="text-xs font-semibold text-[#241E18] tabular-nums">
               {user.streakDays} {user.streakDays === 1 ? 'Tag' : 'Tage'} Streak
             </span>
           </div>
@@ -152,29 +152,35 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
 
       {/* KPI-Karten (4er Grid) */}
       <section aria-label="Kennzahlen" className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
-        <div className="bg-[#FFFDF8] border border-[#E2D9C8] rounded-xl p-5 transition-colors hover:border-[#D0C3AD]">
+        <div
+          className="bg-[#FFFDF8] border border-[#E2D9C8] rounded-xl p-5 hover-lift hover:border-[#D0C3AD] animate-stagger"
+          style={{ '--stagger-delay': '0ms' } as React.CSSProperties}
+        >
           <div className="flex items-center justify-between mb-3">
             <span className="text-xs font-medium text-[#837769]">Gesamtfortschritt</span>
             <TrendingUp className="w-4 h-4 text-[#B85021]" />
           </div>
-          <div className="font-mono text-2xl font-semibold text-[#241E18] tabular-nums mb-2">
+          <div className="text-2xl font-semibold text-[#241E18] tabular-nums mb-2">
             {overallPercent}%
           </div>
           <div className="w-full h-1.5 rounded-full bg-[#ECE4D6] overflow-hidden">
             <div
-              className="h-full bg-[#B85021] transition-all duration-300"
+              className="h-full bg-[#B85021] transition-all duration-500"
               style={{ width: `${overallPercent}%` }}
             />
           </div>
           <p className="mt-2 text-[11px] text-[#837769]">Theorie & Training kombiniert</p>
         </div>
 
-        <div className="bg-[#FFFDF8] border border-[#E2D9C8] rounded-xl p-5 transition-colors hover:border-[#D0C3AD]">
+        <div
+          className="bg-[#FFFDF8] border border-[#E2D9C8] rounded-xl p-5 hover-lift hover:border-[#D0C3AD] animate-stagger"
+          style={{ '--stagger-delay': '45ms' } as React.CSSProperties}
+        >
           <div className="flex items-center justify-between mb-3">
             <span className="text-xs font-medium text-[#837769]">Gemeisterte Kapitel</span>
             <BookOpen className="w-4 h-4 text-[#26734D]" />
           </div>
-          <div className="font-mono text-2xl font-semibold text-[#241E18] tabular-nums mb-2">
+          <div className="text-2xl font-semibold text-[#241E18] tabular-nums mb-2">
             {completedCount} <span className="text-sm text-[#837769] font-normal">/ {totalTopics}</span>
           </div>
           <p className="text-[11px] text-[#837769]">
@@ -184,12 +190,15 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           </p>
         </div>
 
-        <div className="bg-[#FFFDF8] border border-[#E2D9C8] rounded-xl p-5 transition-colors hover:border-[#D0C3AD]">
+        <div
+          className="bg-[#FFFDF8] border border-[#E2D9C8] rounded-xl p-5 hover-lift hover:border-[#D0C3AD] animate-stagger"
+          style={{ '--stagger-delay': '90ms' } as React.CSSProperties}
+        >
           <div className="flex items-center justify-between mb-3">
             <span className="text-xs font-medium text-[#837769]">Gelöste LK-Übungen</span>
             <Target className="w-4 h-4 text-[#26734D]" />
           </div>
-          <div className="font-mono text-2xl font-semibold text-[#241E18] tabular-nums mb-2">
+          <div className="text-2xl font-semibold text-[#241E18] tabular-nums mb-2">
             {correctCount} <span className="text-sm text-[#837769] font-normal">/ {totalQuestions}</span>
           </div>
           <p className="text-[11px] text-[#837769] tabular-nums">
@@ -202,7 +211,8 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
         <button
           type="button"
           onClick={onNavigateAnalytics}
-          className="text-left bg-[#FFFDF8] hover:bg-[#F3EDE2] border border-[#E2D9C8] hover:border-[#D0C3AD] rounded-xl p-5 transition-colors cursor-pointer"
+          className="text-left bg-[#FFFDF8] hover:bg-[#F3EDE2] border border-[#E2D9C8] hover:border-[#D0C3AD] rounded-xl p-5 hover-lift animate-stagger cursor-pointer"
+          style={{ '--stagger-delay': '135ms' } as React.CSSProperties}
         >
           <div className="flex items-center justify-between mb-3">
             <span className="text-xs font-medium text-[#837769]">Offene Schwachstellen</span>
@@ -210,7 +220,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
               className={`w-4 h-4 ${user.weakTopics.length > 0 ? 'text-[#B4690E]' : 'text-[#C5B9A5]'}`}
             />
           </div>
-          <div className="font-mono text-2xl font-semibold text-[#241E18] tabular-nums mb-2">
+          <div className="text-2xl font-semibold text-[#241E18] tabular-nums mb-2">
             {user.weakTopics.length}
           </div>
           <p className="text-[11px] text-[#837769]">
@@ -266,7 +276,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                 >
                   <div className="flex items-center gap-3 min-w-0">
                     <span
-                      className={`font-mono text-[11px] font-semibold px-2 py-0.5 rounded border shrink-0 ${
+                      className={`text-[11px] font-semibold px-2 py-0.5 rounded border shrink-0 ${
                         doneToday
                           ? 'bg-[#EEF7F1] border-[#B8DFC7] text-[#26734D]'
                           : 'bg-[#FDF1E9] border-[#F0C9B5] text-[#B85021]'
@@ -294,7 +304,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
       <section aria-label="Start-Teilgebiet und Lernpfad" className="space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
-            <div className="flex items-center gap-2 text-xs font-mono text-[#B85021] font-medium mb-1">
+            <div className="flex items-center gap-2 text-xs text-[#B85021] font-semibold mb-1">
               <Compass className="w-3.5 h-3.5" />
               <span>Dein persönlicher Abi-Einstieg</span>
             </div>
@@ -343,7 +353,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             </button>
           </div>
 
-          <div className="divide-y divide-[#E2D9C8]">
+          <div key={activeStartTrack} className="divide-y divide-[#E2D9C8] animate-slide-up">
             {startTrackTopics.map((topic, idx) => {
               const isDone = user.completedTopics.includes(topic.id);
               const isWeak = user.weakTopics.includes(topic.id);
@@ -361,7 +371,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                 >
                   <div className="flex items-start sm:items-center gap-3.5 min-w-0">
                     <span
-                      className={`font-mono text-xs w-6 h-6 rounded-md flex items-center justify-center shrink-0 border tabular-nums ${
+                      className={`text-xs font-medium w-6 h-6 rounded-md flex items-center justify-center shrink-0 border tabular-nums ${
                         isDone
                           ? 'bg-[#EEF7F1] border-[#B8DFC7] text-[#26734D]'
                           : 'bg-[#F3EDE2] border-[#E2D9C8] text-[#837769]'
@@ -372,7 +382,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
 
                     <div className="min-w-0">
                       <div className="flex flex-wrap items-center gap-2 text-[11px] text-[#837769] mb-0.5">
-                        <span className="font-mono font-semibold text-[#B85021]">{topic.code}</span>
+                        <span className="font-semibold text-[#B85021]">{topic.code}</span>
                         <span aria-hidden="true">·</span>
                         <span>{LEVEL_TITLES[topic.level]}</span>
                         <span aria-hidden="true">·</span>
@@ -392,7 +402,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
 
                   <div className="flex items-center gap-3 shrink-0 pl-9 sm:pl-0">
                     <span
-                      className={`inline-flex items-center gap-1.5 font-mono text-[11px] tabular-nums ${
+                      className={`inline-flex items-center gap-1.5 text-[11px] tabular-nums ${
                         topicSolvedCorrect === topicQuestions.length && topicQuestions.length > 0
                           ? 'text-[#26734D] font-semibold'
                           : 'text-[#837769]'
@@ -433,7 +443,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          {CATEGORIES.map((cat) => {
+          {CATEGORIES.map((cat, idx) => {
             const catTopics = TOPICS.filter((t) => t.category === cat.id);
             const catDone = catTopics.filter((t) => user.completedTopics.includes(t.id)).length;
             const catPct = Math.round((catDone / catTopics.length) * 100);
@@ -444,21 +454,22 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             return (
               <div
                 key={cat.id}
-                className={`bg-[#FFFDF8] border rounded-xl p-5 flex flex-col justify-between transition-colors ${
+                className={`bg-[#FFFDF8] border rounded-xl p-5 flex flex-col justify-between hover-lift animate-stagger ${
                   isStart ? 'border-[#F0C9B5]' : 'border-[#E2D9C8] hover:border-[#D0C3AD]'
                 }`}
+                style={{ '--stagger-delay': `${idx * 55}ms` } as React.CSSProperties}
               >
                 <div>
                   <div className="flex items-center justify-between gap-2 mb-2">
                     <div className="flex items-center gap-2 min-w-0">
                       <h3 className="text-sm font-semibold text-[#241E18] truncate">{cat.title}</h3>
                       {isStart && (
-                        <span className="font-mono text-[11px] font-semibold text-[#B85021] shrink-0">
+                        <span className="text-[11px] font-semibold text-[#B85021] shrink-0">
                           · Startpfad
                         </span>
                       )}
                     </div>
-                    <span className="font-mono text-xs text-[#837769] tabular-nums shrink-0">
+                    <span className="text-xs font-medium text-[#837769] tabular-nums shrink-0">
                       {catDone}/{catTopics.length}
                     </span>
                   </div>
@@ -553,7 +564,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                 >
                   <div className="min-w-0 space-y-1">
                     <div className="flex flex-wrap items-center gap-2 text-xs text-[#837769]">
-                      <span className="font-mono font-semibold text-[#B85021]">{topic.code}</span>
+                      <span className="font-semibold text-[#B85021]">{topic.code}</span>
                       <span aria-hidden="true">·</span>
                       <span>{CATEGORY_LABELS[topic.category]}</span>
                       <span aria-hidden="true">·</span>

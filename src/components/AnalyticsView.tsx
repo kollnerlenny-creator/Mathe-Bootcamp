@@ -50,7 +50,7 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
     <div className="space-y-8">
       {/* Header */}
       <header className="pb-5 border-b border-[#E2D9C8]">
-        <div className="flex items-center gap-2 text-xs font-mono text-[#B85021] font-medium mb-1.5">
+        <div className="flex items-center gap-2 text-xs text-[#B85021] font-semibold mb-1.5">
           <BarChart3 className="w-3.5 h-3.5" />
           <span>Fortschritt & Analyse</span>
         </div>
@@ -64,9 +64,12 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
 
       {/* Aktivitäts-Übersicht */}
       <section aria-label="Aktivitäts-Übersicht" className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="bg-[#FFFDF8] border border-[#E2D9C8] rounded-xl p-5 transition-colors hover:border-[#D0C3AD]">
+        <div
+          className="bg-[#FFFDF8] border border-[#E2D9C8] rounded-xl p-5 hover-lift hover:border-[#D0C3AD] animate-stagger"
+          style={{ '--stagger-delay': '0ms' } as React.CSSProperties}
+        >
           <div className="text-xs text-[#837769] mb-2">Gelöste Aufgaben gesamt</div>
-          <div className="font-mono text-2xl font-semibold text-[#241E18] tabular-nums">
+          <div className="text-2xl font-semibold text-[#241E18] tabular-nums">
             {totalSolved} <span className="text-sm text-[#837769] font-normal">/ {QUESTIONS.length}</span>
           </div>
           <div className="text-[11px] text-[#837769] mt-1 tabular-nums">
@@ -74,9 +77,12 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
           </div>
         </div>
 
-        <div className="bg-[#FFFDF8] border border-[#E2D9C8] rounded-xl p-5 transition-colors hover:border-[#D0C3AD]">
+        <div
+          className="bg-[#FFFDF8] border border-[#E2D9C8] rounded-xl p-5 hover-lift hover:border-[#D0C3AD] animate-stagger"
+          style={{ '--stagger-delay': '45ms' } as React.CSSProperties}
+        >
           <div className="text-xs text-[#837769] mb-2">Erfolgsquote</div>
-          <div className="font-mono text-2xl font-semibold text-[#241E18] tabular-nums">
+          <div className="text-2xl font-semibold text-[#241E18] tabular-nums">
             {totalSolved > 0 ? `${accuracy}%` : '—'}
           </div>
           <div className="text-[11px] text-[#837769] mt-1">
@@ -84,9 +90,12 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
           </div>
         </div>
 
-        <div className="bg-[#FFFDF8] border border-[#E2D9C8] rounded-xl p-5 transition-colors hover:border-[#D0C3AD]">
+        <div
+          className="bg-[#FFFDF8] border border-[#E2D9C8] rounded-xl p-5 hover-lift hover:border-[#D0C3AD] animate-stagger"
+          style={{ '--stagger-delay': '90ms' } as React.CSSProperties}
+        >
           <div className="text-xs text-[#837769] mb-2">Konfidenz-Verteilung</div>
-          <div className="flex items-center gap-3 font-mono text-sm font-medium tabular-nums mt-1">
+          <div className="flex items-center gap-3 text-sm font-medium tabular-nums mt-1">
             <span className="text-[#26734D]">{confidenceCounts.leicht} Leicht</span>
             <span className="text-[#B4690E]">{confidenceCounts.mittel} Mittel</span>
             <span className="text-[#B93829]">{confidenceCounts.schwer} Schwer</span>
@@ -94,12 +103,15 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
           <div className="text-[11px] text-[#837769] mt-2">Selbsteinschätzung nach Training</div>
         </div>
 
-        <div className="bg-[#FFFDF8] border border-[#E2D9C8] rounded-xl p-5 transition-colors hover:border-[#D0C3AD]">
+        <div
+          className="bg-[#FFFDF8] border border-[#E2D9C8] rounded-xl p-5 hover-lift hover:border-[#D0C3AD] animate-stagger"
+          style={{ '--stagger-delay': '135ms' } as React.CSSProperties}
+        >
           <div className="flex items-center justify-between mb-2">
             <span className="text-xs text-[#837769]">Erfasste Lernzeit</span>
             <Clock className="w-3.5 h-3.5 text-[#B85021]" />
           </div>
-          <div className="font-mono text-2xl font-semibold text-[#241E18] tabular-nums">
+          <div className="text-2xl font-semibold text-[#241E18] tabular-nums">
             {user.studyMinutes} <span className="text-sm text-[#837769] font-normal">Min</span>
           </div>
           <div className="text-[11px] text-[#837769] mt-1">Aktive Trainingszeit</div>
@@ -135,14 +147,14 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
                 <div key={cat} className="p-4 rounded-lg bg-[#F3EDE2] border border-[#E2D9C8] space-y-2.5">
                   <div className="flex items-center justify-between text-xs gap-2">
                     <span className="font-semibold text-[#241E18]">{CATEGORY_LABELS[cat]}</span>
-                    <span className="font-mono text-[#837769] tabular-nums">
+                    <span className="text-[#837769] tabular-nums">
                       Theorie {doneTopics}/{catTopics.length} · Aufgaben {correctCat}/{catQuestions.length}
                       {solvedCat > 0 ? ` (${solvedCat} bearb.)` : ''}
                     </span>
                   </div>
                   <div className="w-full h-2 rounded-full bg-[#E2D9C8] overflow-hidden">
                     <div
-                      className="h-full bg-[#B85021] transition-all duration-300"
+                      className="h-full bg-[#B85021] transition-all duration-500"
                       style={{ width: `${theoryPct}%` }}
                     />
                   </div>
@@ -186,14 +198,14 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
                 <div key={lvl} className="p-4 rounded-lg bg-[#F3EDE2] border border-[#E2D9C8] space-y-2.5">
                   <div className="flex items-center justify-between text-xs gap-2">
                     <span className="font-semibold text-[#241E18]">{LEVEL_TITLES[lvl]}</span>
-                    <span className="font-mono text-[#837769] tabular-nums">
+                    <span className="text-[#837769] tabular-nums">
                       Theorie {doneLvlTopics}/{lvlTopics.length} · Training {correctLvlQuestions}/
                       {lvlQuestions.length}
                     </span>
                   </div>
                   <div className="w-full h-2 rounded-full bg-[#E2D9C8] overflow-hidden">
                     <div
-                      className={`h-full ${barColor} transition-all duration-300`}
+                      className={`h-full ${barColor} transition-all duration-500`}
                       style={{ width: `${pct}%` }}
                     />
                   </div>
@@ -215,7 +227,7 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
               Themen, die du zur Wiederholung markiert hast oder bei denen Aufgaben schwer fielen
             </p>
           </div>
-          <span className="font-mono text-xs text-[#837769] tabular-nums">
+          <span className="text-xs text-[#837769] tabular-nums">
             {weakTopicObjects.length} Themen
           </span>
         </div>
@@ -239,7 +251,7 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
                   <AlertTriangle className="w-4 h-4 text-[#B4690E] mt-0.5 shrink-0" />
                   <div className="min-w-0">
                     <div className="flex items-center gap-2 text-xs text-[#837769]">
-                      <span className="font-mono font-semibold text-[#B85021]">{topic.code}</span>
+                      <span className="font-semibold text-[#B85021]">{topic.code}</span>
                       <span aria-hidden="true">·</span>
                       <span>{CATEGORY_LABELS[topic.category]}</span>
                       <span aria-hidden="true">·</span>

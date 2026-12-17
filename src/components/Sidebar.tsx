@@ -6,11 +6,11 @@ import {
   Cloud,
   Dumbbell,
   Flame,
+  GraduationCap,
   LayoutDashboard,
   LogOut,
   Menu,
   Search,
-  Terminal,
   X,
 } from 'lucide-react';
 import { NavRoute, UserProgress } from '../types';
@@ -62,11 +62,11 @@ export const Sidebar: React.FC<SidebarProps> = ({
           onClick={() => handleSelect('dashboard')}
           className="flex items-center gap-2.5 text-left cursor-pointer shrink-0 group"
         >
-          <div className="w-7 h-7 rounded-lg bg-[#FDF1E9] border border-[#F0C9B5] flex items-center justify-center shrink-0 transition-transform duration-150 group-hover:scale-105">
-            <Terminal className="w-3.5 h-3.5 text-[#B85021]" />
+          <div className="w-7 h-7 rounded-lg bg-[#FDF1E9] border border-[#F0C9B5] flex items-center justify-center shrink-0 transition-transform duration-200 group-hover:scale-105">
+            <GraduationCap className="w-4 h-4 text-[#B85021]" />
           </div>
-          <span className="font-mono text-xs font-semibold tracking-tight text-[#241E18] whitespace-nowrap">
-            ABI27 · MATHE-LK
+          <span className="text-sm font-semibold tracking-tight text-[#241E18] whitespace-nowrap">
+            ABI27 · Mathe-LK
           </span>
         </button>
 
@@ -119,7 +119,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
           </button>
 
           <div
-            className="hidden sm:flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-[#FDF5E6] border border-[#F2D69B] text-xs font-mono font-medium text-[#8A4F09] tabular-nums whitespace-nowrap"
+            className="hidden sm:flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-[#FDF5E6] border border-[#F2D69B] text-xs font-medium text-[#8A4F09] tabular-nums whitespace-nowrap"
             title={`Aktueller Lern-Streak von ${user.email}`}
           >
             <Flame className="w-3.5 h-3.5 text-[#B4690E] shrink-0" />
@@ -170,7 +170,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
       {/* Compact Mobile Dropdown Navigation */}
       {mobileOpen && (
-        <div className="md:hidden border-t border-[#E2D9C8] bg-[#FFFDF8] px-4 py-3 space-y-1.5 shadow-sm animate-panel-enter">
+        <div className="md:hidden border-t border-[#E2D9C8] bg-[#FFFDF8] px-4 py-3 space-y-1.5 shadow-sm animate-slide-down">
           {NAV_ITEMS.map((item) => {
             const Icon = item.icon;
             const isActive = activeRoute === item.id;

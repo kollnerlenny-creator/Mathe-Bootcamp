@@ -84,6 +84,7 @@ export const StudyPlanView: React.FC<StudyPlanViewProps> = ({
     const [y, m] = todayIso.split('-').map(Number);
     return { year: y, month: m - 1 };
   });
+  const [monthDirection, setMonthDirection] = useState<'left' | 'right'>('right');
 
   const [pickerCategory, setPickerCategory] = useState<Category | 'all'>('all');
   const [noteInput, setNoteInput] = useState('');
@@ -236,6 +237,7 @@ export const StudyPlanView: React.FC<StudyPlanViewProps> = ({
   };
 
   const shiftMonth = (delta: number) => {
+    setMonthDirection(delta >= 0 ? 'right' : 'left');
     setViewCursor((prev) => {
       const next = new Date(prev.year, prev.month + delta, 1);
       return { year: next.getFullYear(), month: next.getMonth() };
@@ -244,7 +246,13 @@ export const StudyPlanView: React.FC<StudyPlanViewProps> = ({
 
   const jumpToToday = () => {
     const [y, m] = todayIso.split('-').map(Number);
-    setViewCursor({ year: y, month: m - 1 });
+    const targetMonth = m - 1;
+    const currentKey = viewCursor.year * 12 + viewCursor.month;
+    const targetKey = y * 12 + targetMonth;
+    if (targetKey !== currentKey) {
+      setMonthDirection(targetKey > currentKey ? 'right' : 'left');
+      setViewCursor({ year: y, month: targetMonth });
+    }
     setSelectedDate(todayIso);
   };
 
@@ -252,7 +260,11 @@ export const StudyPlanView: React.FC<StudyPlanViewProps> = ({
     setSelectedDate(cell.iso);
     if (!cell.inCurrentMonth) {
       const [y, m] = cell.iso.split('-').map(Number);
-      setViewCursor({ year: y, month: m - 1 });
+      const targetMonth = m - 1;
+      const currentKey = viewCursor.year * 12 + viewCursor.month;
+      const targetKey = y * 12 + targetMonth;
+      setMonthDirection(targetKey >= currentKey ? 'right' : 'left');
+      setViewCursor({ year: y, month: targetMonth });
     }
   };
 
@@ -264,7 +276,7 @@ export const StudyPlanView: React.FC<StudyPlanViewProps> = ({
       {/* Header */}
       <header className="pb-5 border-b border-[#E2D9C8] flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
-          <div className="flex items-center gap-2 text-xs font-mono text-[#B85021] font-medium mb-1.5">
+          <div className="flex items-center gap-2 text-xs text-[#B85021] font-semibold mb-1.5">
             <CalendarDays className="w-3.5 h-3.5" />
             <span>Persönlicher Monatskalender · Lernplan</span>
           </div>
@@ -298,9 +310,12 @@ export const StudyPlanView: React.FC<StudyPlanViewProps> = ({
 
       {/* Kompakte Monats-Kennzahlen */}
       <section aria-label="Monatsstatistik" className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
-        <div className="bg-[#FFFDF8] border border-[#E2D9C8] rounded-xl p-4">
+        <div
+          className="bg-[#FFFDF8] border border-[#E2D9C8] rounded-xl p-4 hover-lift animate-stagger"
+          style={{ '--stagger-delay': '0ms' } as React.CSSProperties}
+        >
           <div className="text-[11px] text-[#837769] mb-1">Geplante Lerntage</div>
-          <div className="font-mono text-xl font-semibold text-[#241E18] tabular-nums">
+          <div className="text-xl font-semibold text-[#241E18] tabular-nums">
             {monthStats.activeDays}
           </div>
           <div className="text-[11px] text-[#5B5146] mt-0.5">
@@ -308,17 +323,23 @@ export const StudyPlanView: React.FC<StudyPlanViewProps> = ({
           </div>
         </div>
 
-        <div className="bg-[#FFFDF8] border border-[#E2D9C8] rounded-xl p-4">
+        <div
+          className="bg-[#FFFDF8] border border-[#E2D9C8] rounded-xl p-4 hover-lift animate-stagger"
+          style={{ '--stagger-delay': '40ms' } as React.CSSProperties}
+        >
           <div className="text-[11px] text-[#837769] mb-1">Geplante Themen</div>
-          <div className="font-mono text-xl font-semibold text-[#241E18] tabular-nums">
+          <div className="text-xl font-semibold text-[#241E18] tabular-nums">
             {monthStats.plannedUnits}
           </div>
           <div className="text-[11px] text-[#5B5146] mt-0.5">Zuweisungen im Monat</div>
         </div>
 
-        <div className="bg-[#FFFDF8] border border-[#E2D9C8] rounded-xl p-4">
+        <div
+          className="bg-[#FFFDF8] border border-[#E2D9C8] rounded-xl p-4 hover-lift animate-stagger"
+          style={{ '--stagger-delay': '80ms' } as React.CSSProperties}
+        >
           <div className="text-[11px] text-[#837769] mb-1">Im Plan abgehakt</div>
-          <div className="font-mono text-xl font-semibold text-[#26734D] tabular-nums">
+          <div className="text-xl font-semibold text-[#26734D] tabular-nums">
             {monthStats.doneUnits}{' '}
             <span className="text-xs font-normal text-[#837769]">
               / {monthStats.plannedUnits}
@@ -327,9 +348,12 @@ export const StudyPlanView: React.FC<StudyPlanViewProps> = ({
           <div className="text-[11px] text-[#5B5146] mt-0.5">Tagessoll erfüllt</div>
         </div>
 
-        <div className="bg-[#FFFDF8] border border-[#E2D9C8] rounded-xl p-4">
+        <div
+          className="bg-[#FFFDF8] border border-[#E2D9C8] rounded-xl p-4 hover-lift animate-stagger"
+          style={{ '--stagger-delay': '120ms' } as React.CSSProperties}
+        >
           <div className="text-[11px] text-[#837769] mb-1">Heute fällig</div>
-          <div className="font-mono text-xl font-semibold text-[#B85021] tabular-nums">
+          <div className="text-xl font-semibold text-[#B85021] tabular-nums">
             {monthStats.todayUnits - monthStats.todayDone}
           </div>
           <div className="text-[11px] text-[#5B5146] mt-0.5">
@@ -348,8 +372,13 @@ export const StudyPlanView: React.FC<StudyPlanViewProps> = ({
           className="w-full xl:flex-1 bg-[#FFFDF8] border border-[#E2D9C8] rounded-xl overflow-hidden"
         >
           {/* Month Navigation Header */}
-          <div className="px-5 py-4 bg-[#F3EDE2] border-b border-[#E2D9C8] flex items-center justify-between gap-3">
-            <h2 className="text-base font-semibold text-[#241E18]">
+          <div className="px-5 py-4 bg-[#F3EDE2] border-b border-[#E2D9C8] flex items-center justify-between gap-3 overflow-hidden">
+            <h2
+              key={`${viewCursor.year}-${viewCursor.month}-title`}
+              className={`text-base font-semibold text-[#241E18] ${
+                monthDirection === 'right' ? 'animate-slide-right' : 'animate-slide-left'
+              }`}
+            >
               {MONTH_NAMES[viewCursor.month]} {viewCursor.year}
             </h2>
 
@@ -378,7 +407,7 @@ export const StudyPlanView: React.FC<StudyPlanViewProps> = ({
             {WEEKDAYS.map((day) => (
               <div
                 key={day}
-                className="py-2 text-center font-mono text-[11px] font-semibold text-[#837769]"
+                className="py-2 text-center text-[11px] font-semibold text-[#837769]"
               >
                 {day}
               </div>
@@ -386,7 +415,12 @@ export const StudyPlanView: React.FC<StudyPlanViewProps> = ({
           </div>
 
           {/* Calendar Cells */}
-          <div className="grid grid-cols-7 divide-x divide-y divide-[#E2D9C8]">
+          <div
+            key={`${viewCursor.year}-${viewCursor.month}`}
+            className={`grid grid-cols-7 divide-x divide-y divide-[#E2D9C8] ${
+              monthDirection === 'right' ? 'animate-slide-right' : 'animate-slide-left'
+            }`}
+          >
             {calendarCells.map((cell) => {
               const dayPlan = user.studyPlan[cell.iso];
               const topicIds = dayPlan?.topicIds ?? [];
@@ -410,7 +444,7 @@ export const StudyPlanView: React.FC<StudyPlanViewProps> = ({
                 >
                   <div className="flex items-center justify-between gap-1 w-full">
                     <span
-                      className={`inline-flex items-center justify-center w-6 h-6 rounded-md font-mono text-xs tabular-nums ${
+                      className={`inline-flex items-center justify-center w-6 h-6 rounded-md text-xs tabular-nums ${
                         isToday
                           ? 'bg-[#B85021] text-[#FFFDF8] font-semibold'
                           : isSelected
@@ -443,7 +477,7 @@ export const StudyPlanView: React.FC<StudyPlanViewProps> = ({
                           return (
                             <span
                               key={id}
-                              className={`block truncate px-1.5 py-0.5 rounded font-mono text-[10px] leading-tight border ${
+                              className={`block truncate px-1.5 py-0.5 rounded text-[10px] font-medium leading-tight border ${
                                 doneForDay
                                   ? 'bg-[#EEF7F1] border-[#B8DFC7] text-[#26734D] line-through'
                                   : 'bg-[#FDF1E9] border-[#F0C9B5] text-[#9C4118]'
@@ -454,7 +488,7 @@ export const StudyPlanView: React.FC<StudyPlanViewProps> = ({
                           );
                         })}
                         {topicIds.length > 2 && (
-                          <span className="block font-mono text-[10px] text-[#837769] px-1">
+                          <span className="block text-[10px] text-[#837769] px-1">
                             +{topicIds.length - 2} weitere
                           </span>
                         )}
@@ -486,16 +520,16 @@ export const StudyPlanView: React.FC<StudyPlanViewProps> = ({
         <aside
           key={selectedDate}
           aria-label="Tagesplanung bearbeiten"
-          className="w-full xl:w-[410px] shrink-0 bg-[#FFFDF8] border border-[#E2D9C8] rounded-xl p-5 space-y-5 animate-panel-enter"
+          className="w-full xl:w-[410px] shrink-0 bg-[#FFFDF8] border border-[#E2D9C8] rounded-xl p-5 space-y-5 animate-slide-right"
         >
           {/* Selected Date Header */}
           <div className="pb-4 border-b border-[#E2D9C8]">
             <div className="flex items-center justify-between gap-2 mb-1">
-              <span className="font-mono text-[11px] font-semibold text-[#B85021]">
+              <span className="text-[11px] font-semibold text-[#B85021]">
                 {selectedDate === todayIso ? 'Heute · Ausgewählter Tag' : 'Ausgewählter Tag'}
               </span>
               {isSaving && (
-                <span className="font-mono text-[11px] text-[#837769]">Speichert...</span>
+                <span className="text-[11px] text-[#837769]">Speichert...</span>
               )}
             </div>
             <h3 className="text-base font-semibold text-[#241E18]">
@@ -510,7 +544,7 @@ export const StudyPlanView: React.FC<StudyPlanViewProps> = ({
                 Geplante Themen ({selectedDayPlan.topicIds.length})
               </h4>
               {selectedDayPlan.topicIds.length > 0 && (
-                <span className="font-mono text-[11px] text-[#5B5146] tabular-nums">
+                <span className="text-[11px] text-[#5B5146] tabular-nums">
                   {selectedDayPlan.completedTopicIds.length}/{selectedDayPlan.topicIds.length}{' '}
                   erledigt
                 </span>
@@ -557,7 +591,7 @@ export const StudyPlanView: React.FC<StudyPlanViewProps> = ({
                         </button>
 
                         <div className="min-w-0 flex-1">
-                          <div className="flex items-center gap-1.5 font-mono text-[10px] text-[#837769]">
+                          <div className="flex items-center gap-1.5 text-[10px] text-[#837769]">
                             <span className="font-semibold text-[#B85021]">{topic.code}</span>
                             <span aria-hidden="true">·</span>
                             <span>{CATEGORY_LABELS[topic.category]}</span>
@@ -671,12 +705,12 @@ export const StudyPlanView: React.FC<StudyPlanViewProps> = ({
               ))}
             </div>
 
-            <div className="max-h-72 overflow-y-auto pr-1 space-y-3">
+            <div key={pickerCategory} className="max-h-72 overflow-y-auto pr-1 space-y-3 animate-slide-up">
               {visiblePickerCategories.map((cat) => {
                 const catTopics = TOPICS.filter((t) => t.category === cat);
                 return (
                   <div key={cat} className="space-y-1">
-                    <div className="text-[10px] font-mono font-semibold uppercase tracking-wider text-[#837769] px-1">
+                    <div className="text-[11px] font-semibold uppercase tracking-wide text-[#837769] px-1">
                       {CATEGORY_LABELS[cat]}
                     </div>
                     {catTopics.map((topic) => {
@@ -696,7 +730,7 @@ export const StudyPlanView: React.FC<StudyPlanViewProps> = ({
                           }`}
                         >
                           <div className="min-w-0 flex-1">
-                            <div className="flex items-center gap-1.5 text-[10px] font-mono text-[#837769]">
+                            <div className="flex items-center gap-1.5 text-[10px] text-[#837769]">
                               <span className="font-semibold text-[#B85021]">{topic.code}</span>
                               <span>·</span>
                               <span>{LEVEL_TITLES[topic.level]}</span>

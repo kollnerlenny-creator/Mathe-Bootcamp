@@ -117,7 +117,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-start justify-center pt-[12vh] px-4 bg-[#241E18]/35 backdrop-blur-xs"
+      className="fixed inset-0 z-50 flex items-start justify-center pt-[12vh] px-4 bg-[#241E18]/35 backdrop-blur-xs animate-fade-in"
       onClick={onClose}
       role="dialog"
       aria-modal="true"

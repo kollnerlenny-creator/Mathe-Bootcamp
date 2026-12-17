@@ -53,10 +53,10 @@ export const QuestionDiagram: React.FC<QuestionDiagramProps> = ({ diagram }) => 
 
           <line x1={14} y1={mapY(0)} x2={w - 10} y2={mapY(0)} stroke="#5B5146" strokeWidth="1.2" />
           <line x1={mapX(0)} y1={h - 10} x2={mapX(0)} y2={10} stroke="#5B5146" strokeWidth="1.2" />
-          <text x={w - 16} y={mapY(0) - 6} fill="#5B5146" fontSize="11" fontFamily="monospace">
+          <text x={w - 16} y={mapY(0) - 6} fill="#5B5146" fontSize="11" fontFamily="sans-serif">
             x
           </text>
-          <text x={mapX(0) + 6} y={20} fill="#5B5146" fontSize="11" fontFamily="monospace">
+          <text x={mapX(0) + 6} y={20} fill="#5B5146" fontSize="11" fontFamily="sans-serif">
             y
           </text>
 
@@ -68,7 +68,7 @@ export const QuestionDiagram: React.FC<QuestionDiagramProps> = ({ diagram }) => 
               fill="#5B5146"
               fontSize="9"
               textAnchor="middle"
-              fontFamily="monospace"
+              fontFamily="sans-serif"
             >
               {v}
             </text>
@@ -81,7 +81,7 @@ export const QuestionDiagram: React.FC<QuestionDiagramProps> = ({ diagram }) => 
               fill="#5B5146"
               fontSize="9"
               textAnchor="end"
-              fontFamily="monospace"
+              fontFamily="sans-serif"
             >
               {v}
             </text>
@@ -96,7 +96,7 @@ export const QuestionDiagram: React.FC<QuestionDiagramProps> = ({ diagram }) => 
             points={pts.join(' ')}
           />
         </svg>
-        <span className="mt-1.5 text-[11px] font-mono text-[#837769]">
+        <span className="mt-1.5 text-[11px] text-[#837769]">
           Graph der ursprungssymmetrischen Funktion f
         </span>
       </div>
@@ -142,10 +142,10 @@ export const QuestionDiagram: React.FC<QuestionDiagramProps> = ({ diagram }) => 
 
           <line x1={14} y1={mapY(0)} x2={w - 10} y2={mapY(0)} stroke="#5B5146" strokeWidth="1.2" />
           <line x1={mapX(0)} y1={h - 10} x2={mapX(0)} y2={10} stroke="#5B5146" strokeWidth="1.2" />
-          <text x={w - 16} y={mapY(0) - 6} fill="#5B5146" fontSize="11" fontFamily="monospace">
+          <text x={w - 16} y={mapY(0) - 6} fill="#5B5146" fontSize="11" fontFamily="sans-serif">
             x
           </text>
-          <text x={mapX(0) + 6} y={20} fill="#5B5146" fontSize="11" fontFamily="monospace">
+          <text x={mapX(0) + 6} y={20} fill="#5B5146" fontSize="11" fontFamily="sans-serif">
             y
           </text>
 
@@ -157,7 +157,7 @@ export const QuestionDiagram: React.FC<QuestionDiagramProps> = ({ diagram }) => 
               fill="#5B5146"
               fontSize="9"
               textAnchor="middle"
-              fontFamily="monospace"
+              fontFamily="sans-serif"
             >
               {v}
             </text>
@@ -170,7 +170,7 @@ export const QuestionDiagram: React.FC<QuestionDiagramProps> = ({ diagram }) => 
               fill="#5B5146"
               fontSize="9"
               textAnchor="end"
-              fontFamily="monospace"
+              fontFamily="sans-serif"
             >
               {v}
             </text>
@@ -186,7 +186,7 @@ export const QuestionDiagram: React.FC<QuestionDiagramProps> = ({ diagram }) => 
           <circle cx={mapX(-1.5)} cy={mapY(0)} r="3.2" fill="#26734D" />
           <circle cx={mapX(0)} cy={mapY(0)} r="3.2" fill="#26734D" />
         </svg>
-        <span className="mt-1.5 text-[11px] font-mono text-[#837769]">
+        <span className="mt-1.5 text-[11px] text-[#837769]">
           Graph von f mit Nullstellen bei -1,5 und 0
         </span>
       </div>
@@ -232,10 +232,10 @@ export const QuestionDiagram: React.FC<QuestionDiagramProps> = ({ diagram }) => 
 
           <line x1={16} y1={mapT(0)} x2={w - 12} y2={mapT(0)} stroke="#5B5146" strokeWidth="1.2" />
           <line x1={mapS(0)} y1={h - 10} x2={mapS(0)} y2={10} stroke="#5B5146" strokeWidth="1.2" />
-          <text x={w - 16} y={mapT(0) - 6} fill="#5B5146" fontSize="11" fontFamily="monospace">
+          <text x={w - 16} y={mapT(0) - 6} fill="#5B5146" fontSize="11" fontFamily="sans-serif">
             s
           </text>
-          <text x={mapS(0) + 6} y={20} fill="#5B5146" fontSize="11" fontFamily="monospace">
+          <text x={mapS(0) + 6} y={20} fill="#5B5146" fontSize="11" fontFamily="sans-serif">
             t
           </text>
 
@@ -247,7 +247,7 @@ export const QuestionDiagram: React.FC<QuestionDiagramProps> = ({ diagram }) => 
               fill="#5B5146"
               fontSize="9"
               textAnchor="middle"
-              fontFamily="monospace"
+              fontFamily="sans-serif"
             >
               {v}
             </text>
@@ -260,7 +260,7 @@ export const QuestionDiagram: React.FC<QuestionDiagramProps> = ({ diagram }) => 
               fill="#5B5146"
               fontSize="9"
               textAnchor="end"
-              fontFamily="monospace"
+              fontFamily="sans-serif"
             >
               {v}
             </text>
@@ -275,7 +275,7 @@ export const QuestionDiagram: React.FC<QuestionDiagramProps> = ({ diagram }) => 
             strokeWidth="2.2"
           />
         </svg>
-        <span className="mt-1.5 text-[11px] font-mono text-[#837769]">
+        <span className="mt-1.5 text-[11px] text-[#837769]">
           Dargestellte Gerade im (s|t)-Koordinatensystem
         </span>
       </div>
@@ -321,7 +321,7 @@ export const QuestionDiagram: React.FC<QuestionDiagramProps> = ({ diagram }) => 
                 fill="#241E18"
                 fontSize="13"
                 fontWeight="600"
-                fontFamily="monospace"
+                fontFamily="sans-serif"
                 textAnchor="middle"
               >
                 {c.val}
@@ -329,7 +329,7 @@ export const QuestionDiagram: React.FC<QuestionDiagramProps> = ({ diagram }) => 
             </g>
           ))}
         </svg>
-        <span className="text-[11px] font-mono text-[#837769]">{title}</span>
+        <span className="text-[11px] text-[#837769]">{title}</span>
       </div>
     );
   };

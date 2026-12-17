@@ -59,6 +59,7 @@ export const TrainingView: React.FC<TrainingViewProps> = ({
   const [difficultyFilter, setDifficultyFilter] = useState<DifficultyFilter>('ascending');
   const [onlyIqbFilter, setOnlyIqbFilter] = useState(false);
   const [currentIndex, setCurrentIndex] = useState(0);
+  const [questionDirection, setQuestionDirection] = useState<'left' | 'right'>('right');
 
   // Per-question interaction state
   const [selectedOptionId, setSelectedOptionId] = useState<string | null>(null);
@@ -184,6 +185,7 @@ export const TrainingView: React.FC<TrainingViewProps> = ({
 
   const handleNextQuestion = () => {
     if (filteredQuestions.length === 0) return;
+    setQuestionDirection('right');
     const nextIdx = (currentIndex + 1) % filteredQuestions.length;
     setCurrentIndex(nextIdx);
     resetQuestionUiState();
@@ -238,6 +240,7 @@ export const TrainingView: React.FC<TrainingViewProps> = ({
   }, [activeQuestion, evaluatedCorrect, selectedConfidence]);
 
   const jumpToQuestion = (question: Question) => {
+    setQuestionDirection('right');
     const idx = filteredQuestions.findIndex((q) => q.id === question.id);
     if (idx >= 0) {
       setCurrentIndex(idx);
@@ -259,7 +262,7 @@ export const TrainingView: React.FC<TrainingViewProps> = ({
     <div className="space-y-6">
       {/* Header */}
       <header className="pb-5 border-b border-[#E2D9C8]">
-        <div className="flex items-center gap-2 text-xs font-mono text-[#B85021] font-medium mb-1.5">
+        <div className="flex items-center gap-2 text-xs text-[#B85021] font-semibold mb-1.5">
           <Dumbbell className="w-3.5 h-3.5" />
           <span>Trainingscenter · Teil A & Teil B</span>
         </div>
@@ -387,7 +390,7 @@ export const TrainingView: React.FC<TrainingViewProps> = ({
             setCurrentIndex(0);
             resetQuestionUiState();
           }}
-          className={`px-3 py-2 rounded-lg text-xs font-mono font-medium border transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+          className={`px-3 py-2 rounded-lg text-xs font-medium border transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
             onlyIqbFilter
               ? 'bg-[#B85021] border-[#B85021] text-[#FFFDF8]'
               : 'bg-[#FFFDF8] border-[#E2D9C8] text-[#5B5146] hover:text-[#241E18] hover:bg-[#F3EDE2]'
@@ -432,11 +435,12 @@ export const TrainingView: React.FC<TrainingViewProps> = ({
                   key={q.id}
                   type="button"
                   onClick={() => {
+                    setQuestionDirection(idx >= currentIndex ? 'right' : 'left');
                     setCurrentIndex(idx);
                     resetQuestionUiState();
                   }}
                   title={q.title}
-                  className={`px-2.5 py-1.5 rounded-md font-mono text-xs border transition-colors shrink-0 tabular-nums cursor-pointer ${
+                  className={`px-2.5 py-1.5 rounded-md text-xs border transition-colors shrink-0 tabular-nums cursor-pointer ${
                     isCurrent
                       ? 'bg-[#B85021] border-[#B85021] text-[#FFFDF8] font-semibold'
                       : saved?.correct
@@ -453,59 +457,62 @@ export const TrainingView: React.FC<TrainingViewProps> = ({
           </div>
 
           {/* Aktive Aufgabe Card */}
-          <div
-            key={activeQuestion.id}
-            className="bg-[#FFFDF8] border border-[#E2D9C8] rounded-xl p-5 sm:p-6 space-y-5 animate-panel-enter"
-          >
-            {/* Aufgaben-Metadaten */}
-            <div className="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-[#E2D9C8]">
-              <div className="flex flex-wrap items-center gap-2 text-xs text-[#837769]">
-                <span className="font-mono text-[#241E18] font-semibold tabular-nums">
-                  Aufgabe {currentIndex + 1} / {filteredQuestions.length}
-                </span>
-                {relatedTopic && (
-                  <>
-                    <span aria-hidden="true">·</span>
-                    <span className="font-mono font-semibold text-[#B85021]">
-                      {relatedTopic.code}
-                    </span>
-                  </>
+          <div className="overflow-hidden">
+            <div
+              key={activeQuestion.id}
+              className={`bg-[#FFFDF8] border border-[#E2D9C8] rounded-xl p-5 sm:p-6 space-y-5 ${
+                questionDirection === 'right' ? 'animate-slide-right' : 'animate-slide-left'
+              }`}
+            >
+              {/* Aufgaben-Metadaten */}
+              <div className="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-[#E2D9C8]">
+                <div className="flex flex-wrap items-center gap-2 text-xs text-[#837769]">
+                  <span className="text-[#241E18] font-semibold tabular-nums">
+                    Aufgabe {currentIndex + 1} / {filteredQuestions.length}
+                  </span>
+                  {relatedTopic && (
+                    <>
+                      <span aria-hidden="true">·</span>
+                      <span className="font-semibold text-[#B85021]">
+                        {relatedTopic.code}
+                      </span>
+                    </>
+                  )}
+                  <span aria-hidden="true">·</span>
+                  <span className="font-medium text-[#5B5146]">
+                    {CATEGORY_LABELS[activeQuestion.category]}
+                  </span>
+                  <span aria-hidden="true">·</span>
+                  <span>
+                    {activeQuestion.examPart === 'teil-a' ? 'Hilfsmittelfrei' : 'GTR/Tafelwerk'}
+                  </span>
+                  <span aria-hidden="true">·</span>
+                  <span>{TRAINING_LEVEL_TITLES[activeQuestion.difficulty]}</span>
+                </div>
+
+                {user.solvedQuestions[activeQuestion.id] && (
+                  <div className="text-xs font-medium">
+                    {user.solvedQuestions[activeQuestion.id].correct ? (
+                      <span className="text-[#26734D]">Zuletzt richtig</span>
+                    ) : (
+                      <span className="text-[#B93829]">Wiederholung empfohlen</span>
+                    )}
+                  </div>
                 )}
-                <span aria-hidden="true">·</span>
-                <span className="font-medium text-[#5B5146]">
-                  {CATEGORY_LABELS[activeQuestion.category]}
-                </span>
-                <span aria-hidden="true">·</span>
-                <span>
-                  {activeQuestion.examPart === 'teil-a' ? 'Hilfsmittelfrei' : 'GTR/Tafelwerk'}
-                </span>
-                <span aria-hidden="true">·</span>
-                <span>{TRAINING_LEVEL_TITLES[activeQuestion.difficulty]}</span>
               </div>
 
-              {user.solvedQuestions[activeQuestion.id] && (
-                <div className="text-xs font-mono font-medium">
-                  {user.solvedQuestions[activeQuestion.id].correct ? (
-                    <span className="text-[#26734D]">Zuletzt richtig</span>
-                  ) : (
-                    <span className="text-[#B93829]">Wiederholung empfohlen</span>
+              {/* Aufgabenstellung */}
+              <div className="space-y-3">
+                <div className="flex flex-wrap items-baseline gap-2.5">
+                  <h2 className="text-base sm:text-lg font-semibold text-[#241E18]">
+                    {activeQuestion.title}
+                  </h2>
+                  {activeQuestion.source && (
+                    <span className="text-[11px] font-medium text-[#B85021]">
+                      · {activeQuestion.source}
+                    </span>
                   )}
                 </div>
-              )}
-            </div>
-
-            {/* Aufgabenstellung */}
-            <div className="space-y-3">
-              <div className="flex flex-wrap items-baseline gap-2.5">
-                <h2 className="text-base sm:text-lg font-semibold text-[#241E18]">
-                  {activeQuestion.title}
-                </h2>
-                {activeQuestion.source && (
-                  <span className="font-mono text-[11px] font-medium text-[#B85021]">
-                    · {activeQuestion.source}
-                  </span>
-                )}
-              </div>
               <div className="text-sm text-[#241E18] leading-relaxed whitespace-pre-line bg-[#F3EDE2] border border-[#E2D9C8] rounded-lg p-4">
                 <MathText text={activeQuestion.prompt} />
               </div>
@@ -521,7 +528,7 @@ export const TrainingView: React.FC<TrainingViewProps> = ({
                   <span>{showHint ? 'Hinweis ausblenden' : 'Tipp anzeigen'}</span>
                 </button>
                 {showHint && (
-                  <div className="mt-2 p-3 rounded-lg bg-[#FDF5E6] border border-[#F2D69B] text-xs text-[#6B4414] animate-panel-enter">
+                  <div className="mt-2 p-3 rounded-lg bg-[#FDF5E6] border border-[#F2D69B] text-xs text-[#6B4414] animate-slide-down">
                     <MathText text={activeQuestion.hint} />
                   </div>
                 )}
@@ -562,7 +569,7 @@ export const TrainingView: React.FC<TrainingViewProps> = ({
                         }`}
                       >
                         <div className="flex items-center gap-3 min-w-0">
-                          <span className="font-mono text-xs font-semibold uppercase text-[#837769] shrink-0">
+                          <span className="text-xs font-semibold uppercase text-[#837769] shrink-0">
                             {opt.id})
                           </span>
                           <span className="leading-relaxed">
@@ -623,7 +630,7 @@ export const TrainingView: React.FC<TrainingViewProps> = ({
 
             {/* Lösungsbereich nach Aufdecken */}
             {revealedSolution && (
-              <div className="pt-4 border-t border-[#E2D9C8] space-y-5 animate-panel-enter">
+              <div className="pt-4 border-t border-[#E2D9C8] space-y-5 animate-slide-up">
                 {activeQuestion.type === 'multiple-choice' && evaluatedCorrect !== null ? (
                   <div
                     className={`p-3.5 rounded-lg border flex items-center gap-2.5 text-xs font-medium ${
@@ -681,17 +688,18 @@ export const TrainingView: React.FC<TrainingViewProps> = ({
 
                 {/* Vollständiger Lösungsweg */}
                 <div className="space-y-3">
-                  <h3 className="text-xs font-mono uppercase tracking-wider text-[#837769]">
+                  <h3 className="text-xs font-semibold uppercase tracking-wide text-[#837769]">
                     Vollständiger Lösungsweg
                   </h3>
                   {activeQuestion.solutionSteps.map((step, idx) => (
                     <div
                       key={idx}
-                      className="p-4 rounded-lg bg-[#F3EDE2] border border-[#E2D9C8] space-y-2"
+                      className="p-4 rounded-lg bg-[#F3EDE2] border border-[#E2D9C8] space-y-2 animate-stagger"
+                      style={{ '--stagger-delay': `${Math.min(idx * 45, 220)}ms` } as React.CSSProperties}
                     >
                       <div className="flex items-center gap-2">
-                        <span className="font-mono text-xs text-[#B85021] font-semibold">
-                          0{idx + 1}.
+                        <span className="text-xs text-[#B85021] font-semibold tabular-nums">
+                          {idx + 1}.
                         </span>
                         <span className="text-xs font-semibold text-[#241E18]">{step.title}</span>
                       </div>
@@ -814,6 +822,7 @@ export const TrainingView: React.FC<TrainingViewProps> = ({
                 </div>
               </div>
             )}
+            </div>
           </div>
         </div>
       )}

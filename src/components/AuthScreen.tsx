@@ -116,10 +116,10 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onAuthenticated }) => {
       <div className="w-full max-w-[450px] animate-view-enter">
         {/* Brand Header */}
         <div className="mb-7 text-center">
-          <div className="inline-flex items-center gap-2.5 px-3 py-1.5 rounded-lg bg-[#FFFDF8] border border-[#E2D9C8] mb-4 shadow-2xs">
+          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-lg bg-[#FFFDF8] border border-[#E2D9C8] mb-4 shadow-2xs">
             <BookOpen className="w-4 h-4 text-[#B85021]" />
-            <span className="font-mono text-xs font-semibold tracking-wider text-[#241E18]">
-              ABI27 · MATHE-LK
+            <span className="text-xs font-semibold tracking-tight text-[#241E18]">
+              ABI27 · Mathe-LK
             </span>
           </div>
           <h1 className="text-2xl font-semibold tracking-tight text-[#241E18] mb-2">
@@ -131,7 +131,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onAuthenticated }) => {
         </div>
 
         {/* Auth Card */}
-        <div className="bg-[#FFFDF8] border border-[#E2D9C8] rounded-xl p-6 shadow-xs space-y-5">
+        <div className="bg-[#FFFDF8] border border-[#E2D9C8] rounded-xl p-6 shadow-xs space-y-5 overflow-hidden">
           <div className="space-y-1">
             <div className="flex items-center gap-2 text-xs font-semibold text-[#B85021]">
               <Cloud className="w-4 h-4 shrink-0" />
@@ -179,7 +179,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onAuthenticated }) => {
           {error && (
             <div
               role="alert"
-              className="flex flex-col gap-2 p-3 rounded-lg bg-[#FDF0EE] border border-[#F2C0BA] text-xs text-[#B93829] animate-panel-enter"
+              className="flex flex-col gap-2 p-3 rounded-lg bg-[#FDF0EE] border border-[#F2C0BA] text-xs text-[#B93829] animate-slide-down"
             >
               <div className="flex items-start gap-2.5">
                 <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
@@ -201,7 +201,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onAuthenticated }) => {
           {infoMessage && (
             <div
               role="status"
-              className="flex items-start gap-2.5 p-3 rounded-lg bg-[#EEF7F1] border border-[#BFE0CA] text-xs text-[#26734D] animate-panel-enter"
+              className="flex items-start gap-2.5 p-3 rounded-lg bg-[#EEF7F1] border border-[#BFE0CA] text-xs text-[#26734D] animate-slide-down"
             >
               <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5" />
               <span>{infoMessage}</span>
@@ -209,9 +209,15 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onAuthenticated }) => {
           )}
 
           {/* Email & Password Form */}
-          <form onSubmit={(e) => void handleEmailSubmit(e)} className="space-y-3.5">
+          <form
+            key={mode}
+            onSubmit={(e) => void handleEmailSubmit(e)}
+            className={`space-y-3.5 ${
+              mode === 'register' ? 'animate-slide-right' : 'animate-slide-left'
+            }`}
+          >
             {mode === 'register' && (
-              <div className="space-y-1.5 animate-panel-enter">
+              <div className="space-y-1.5">
                 <label
                   htmlFor="auth-display-name"
                   className="block text-xs font-medium text-[#241E18]"
