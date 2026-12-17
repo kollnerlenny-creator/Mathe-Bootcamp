@@ -120,5 +120,6 @@ export interface UserProgress {
 export interface AuthResult {
   ok: boolean;
   error?: string;
+  message?: string;
   user?: UserProgress;
 }

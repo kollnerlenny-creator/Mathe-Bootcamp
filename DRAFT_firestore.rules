@@ -25,10 +25,8 @@ service cloud.firestore {
       return request.auth != null;
     }
 
-    function isVerifiedOwner(userId) {
-      return isSignedIn()
-        && request.auth.token.email_verified == true
-        && request.auth.uid == userId;
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
     }
 
     function isValidIsoDate(val) {
@@ -135,16 +133,16 @@ service cloud.firestore {
 
     // Collection: /users/{userId}
     match /users/{userId} {
-      allow get: if isVerifiedOwner(userId) && isValidId(userId);
+      allow get: if isOwner(userId) && isValidId(userId);
       allow list: if false;
 
-      allow create: if isVerifiedOwner(userId)
+      allow create: if isOwner(userId)
         && isValidId(userId)
         && isValidUserProgress(incoming(), userId)
         && incoming().createdAt == request.time
         && incoming().updatedAt == request.time;
 
-      allow update: if isVerifiedOwner(userId)
+      allow update: if isOwner(userId)
         && isValidId(userId)
         && isValidUserProgress(incoming(), userId)
         && incoming().uid == existing().uid
@@ -167,10 +165,10 @@ service cloud.firestore {
 
       // Subcollection: /users/{userId}/studyPlan/{dateKey}
       match /studyPlan/{dateKey} {
-        allow get: if isVerifiedOwner(userId) && isValidId(dateKey);
-        allow list: if isVerifiedOwner(userId) && existing().uid == request.auth.uid;
+        allow get: if isOwner(userId) && isValidId(dateKey);
+        allow list: if isOwner(userId) && existing().uid == request.auth.uid;
 
-        allow create: if isVerifiedOwner(userId)
+        allow create: if isOwner(userId)
           && isValidId(dateKey)
           && isValidStudyPlanDay(incoming(), userId, dateKey)
           && incoming().createdAt == request.time
@@ -178,7 +176,7 @@ service cloud.firestore {
           && exists(/databases/$(database)/documents/users/$(userId))
           && get(/databases/$(database)/documents/users/$(userId)).data.uid == request.auth.uid;
 
-        allow update: if isVerifiedOwner(userId)
+        allow update: if isOwner(userId)
           && isValidId(dateKey)
           && isValidStudyPlanDay(incoming(), userId, dateKey)
           && incoming().uid == existing().uid
@@ -194,7 +192,7 @@ service cloud.firestore {
           && exists(/databases/$(database)/documents/users/$(userId))
           && get(/databases/$(database)/documents/users/$(userId)).data.uid == request.auth.uid;
 
-        allow delete: if isVerifiedOwner(userId)
+        allow delete: if isOwner(userId)
           && isValidId(dateKey)
           && existing().uid == request.auth.uid;
       }

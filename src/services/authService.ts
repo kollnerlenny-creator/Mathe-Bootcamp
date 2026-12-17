@@ -1,7 +1,11 @@
 import {
+  createUserWithEmailAndPassword,
   onAuthStateChanged,
+  sendPasswordResetEmail,
+  signInWithEmailAndPassword,
   signInWithPopup,
   signOut,
+  updateProfile,
   User as FirebaseUser,
 } from 'firebase/auth';
 import {
@@ -182,10 +186,92 @@ function clampTopicArray(ids: string[], max = 30): string[] {
   );
 }
 
-async function fetchOrInitializeCloudUser(fbUser: FirebaseUser): Promise<UserProgress> {
+const pendingUserLoads = new Map<string, Promise<UserProgress>>();
+let pendingRegistrationName: { email: string; displayName: string } | null = null;
+
+function extractFirebaseErrorCode(error: unknown): string {
+  return typeof error === 'object' && error !== null && 'code' in error
+    ? String((error as { code?: unknown }).code)
+    : '';
+}
+
+function mapFirebaseAuthError(
+  error: unknown,
+  context: 'google' | 'login' | 'register' | 'reset'
+): string {
+  const code = extractFirebaseErrorCode(error);
+  switch (code) {
+    case 'auth/operation-not-allowed':
+      return 'Die E-Mail/Passwort-Anmeldung ist in Firebase Authentication noch nicht aktiviert. Bitte aktiviere den Anbieter „E-Mail/Passwort“ in der Firebase Console.';
+    case 'auth/email-already-in-use':
+      return 'Für diese E-Mail-Adresse existiert bereits ein Konto. Melde dich direkt an oder nutze „Passwort vergessen?“ (falls du dich zuvor mit Google angemeldet hast).';
+    case 'auth/invalid-credential':
+    case 'auth/wrong-password':
+    case 'auth/user-not-found':
+      return 'E-Mail-Adresse oder Passwort ist falsch. Falls du dein Konto über Google erstellt hast, melde dich bitte über Google an.';
+    case 'auth/weak-password':
+      return 'Das Passwort muss mindestens 6 Zeichen lang sein.';
+    case 'auth/invalid-email':
+      return 'Bitte gib eine gültige E-Mail-Adresse ein.';
+    case 'auth/too-many-requests':
+      return 'Zu viele Versuche in kurzer Zeit. Bitte warte einen Moment und versuche es erneut.';
+    case 'auth/network-request-failed':
+      return 'Netzwerkfehler bei der Verbindung zu Firebase. Bitte prüfe deine Internetverbindung.';
+    case 'auth/user-disabled':
+      return 'Dieses Konto wurde deaktiviert.';
+    case 'auth/popup-closed-by-user':
+      return 'Anmeldung abgebrochen. Bitte schließe das Anmeldefenster erst nach der Bestätigung.';
+    case 'auth/popup-blocked':
+      return 'Das Anmelde-Popup wurde vom Browser blockiert. Bitte Popups für diese Seite zulassen und erneut versuchen.';
+    default:
+      if (context === 'register') {
+        return 'Registrierung fehlgeschlagen. Bitte prüfe deine Eingaben und versuche es erneut.';
+      }
+      if (context === 'reset') {
+        return 'E-Mail zum Zurücksetzen konnte nicht gesendet werden. Bitte prüfe die Adresse.';
+      }
+      if (context === 'google') {
+        return 'Google-Anmeldung fehlgeschlagen. Bitte prüfe deine Verbindung und versuche es erneut.';
+      }
+      return 'Anmeldung fehlgeschlagen. Bitte prüfe deine Zugangsdaten und versuche es erneut.';
+  }
+}
+
+function isValidEmailFormat(email: string): boolean {
+  return email.length >= 3 && email.length <= 200 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+}
+
+function fetchOrInitializeCloudUser(fbUser: FirebaseUser): Promise<UserProgress> {
+  const uid = fbUser.uid;
+  const existingPromise = pendingUserLoads.get(uid);
+  if (existingPromise) {
+    return existingPromise;
+  }
+
+  const loadPromise = loadOrCreateCloudUser(fbUser).finally(() => {
+    pendingUserLoads.delete(uid);
+  });
+  pendingUserLoads.set(uid, loadPromise);
+  return loadPromise;
+}
+
+async function loadOrCreateCloudUser(fbUser: FirebaseUser): Promise<UserProgress> {
   const uid = fbUser.uid;
   const userPath = `users/${uid}`;
   const userRef = doc(db, 'users', uid);
+  const normalizedEmail = (fbUser.email || '').trim().toLowerCase();
+
+  let resolvedDisplayName = fbUser.displayName?.trim() || undefined;
+  if (
+    !resolvedDisplayName &&
+    pendingRegistrationName &&
+    pendingRegistrationName.email === normalizedEmail
+  ) {
+    resolvedDisplayName = pendingRegistrationName.displayName;
+  }
+  if (pendingRegistrationName && pendingRegistrationName.email === normalizedEmail) {
+    pendingRegistrationName = null;
+  }
 
   let userData: UserProgress;
 
@@ -193,9 +279,9 @@ async function fetchOrInitializeCloudUser(fbUser: FirebaseUser): Promise<UserPro
     const snap = await getDoc(userRef);
 
     if (!snap.exists()) {
-      const initial = createInitialProgress(fbUser.email || `${uid}@google-user`, {
+      const initial = createInitialProgress(normalizedEmail || `${uid}@cloud-user.local`, {
         uid,
-        displayName: fbUser.displayName || undefined,
+        displayName: resolvedDisplayName,
         isCloudAccount: true,
       });
 
@@ -407,26 +493,94 @@ export const authService = {
       const user = await fetchOrInitializeCloudUser(credential.user);
       return { ok: true, user };
     } catch (error: unknown) {
-      const code =
-        typeof error === 'object' && error !== null && 'code' in error
-          ? String((error as { code?: unknown }).code)
-          : '';
-      if (code === 'auth/popup-closed-by-user') {
-        return {
-          ok: false,
-          error: 'Anmeldung abgebrochen. Bitte schließe das Anmeldefenster erst nach der Bestätigung.',
-        };
-      }
-      if (code === 'auth/popup-blocked') {
-        return {
-          ok: false,
-          error:
-            'Das Anmelde-Popup wurde vom Browser blockiert. Bitte Popups für diese Seite zulassen und erneut versuchen.',
-        };
-      }
       return {
         ok: false,
-        error: 'Google-Anmeldung fehlgeschlagen. Bitte prüfe deine Verbindung und versuche es erneut.',
+        error: mapFirebaseAuthError(error, 'google'),
+      };
+    }
+  },
+
+  async loginWithEmail(email: string, password: string): Promise<AuthResult> {
+    const cleanEmail = email.trim().toLowerCase();
+    if (!isValidEmailFormat(cleanEmail)) {
+      return { ok: false, error: 'Bitte gib eine gültige E-Mail-Adresse ein.' };
+    }
+    if (!password) {
+      return { ok: false, error: 'Bitte gib dein Passwort ein.' };
+    }
+
+    try {
+      auth.languageCode = 'de';
+      const credential = await signInWithEmailAndPassword(auth, cleanEmail, password);
+      localStorage.removeItem(STORAGE_DEMO_SESSION_KEY);
+      const user = await fetchOrInitializeCloudUser(credential.user);
+      return { ok: true, user };
+    } catch (error: unknown) {
+      return {
+        ok: false,
+        error: mapFirebaseAuthError(error, 'login'),
+      };
+    }
+  },
+
+  async registerWithEmail(
+    email: string,
+    password: string,
+    displayName?: string
+  ): Promise<AuthResult> {
+    const cleanEmail = email.trim().toLowerCase();
+    const cleanName = (displayName ?? '').trim().slice(0, 120);
+
+    if (!isValidEmailFormat(cleanEmail)) {
+      return { ok: false, error: 'Bitte gib eine gültige E-Mail-Adresse ein.' };
+    }
+    if (password.length < 6) {
+      return { ok: false, error: 'Das Passwort muss mindestens 6 Zeichen lang sein.' };
+    }
+
+    if (cleanName) {
+      pendingRegistrationName = { email: cleanEmail, displayName: cleanName };
+    }
+
+    try {
+      auth.languageCode = 'de';
+      const credential = await createUserWithEmailAndPassword(auth, cleanEmail, password);
+      if (cleanName) {
+        await updateProfile(credential.user, { displayName: cleanName });
+      }
+      localStorage.removeItem(STORAGE_DEMO_SESSION_KEY);
+      const user = await fetchOrInitializeCloudUser(credential.user);
+      return { ok: true, user };
+    } catch (error: unknown) {
+      pendingRegistrationName = null;
+      return {
+        ok: false,
+        error: mapFirebaseAuthError(error, 'register'),
+      };
+    }
+  },
+
+  async sendPasswordReset(email: string): Promise<AuthResult> {
+    const cleanEmail = email.trim().toLowerCase();
+    if (!isValidEmailFormat(cleanEmail)) {
+      return {
+        ok: false,
+        error: 'Bitte gib zuerst deine E-Mail-Adresse oben ein, um ein neues Passwort anzufordern.',
+      };
+    }
+
+    try {
+      auth.languageCode = 'de';
+      await sendPasswordResetEmail(auth, cleanEmail);
+      return {
+        ok: true,
+        message:
+          'Link zum Zurücksetzen wurde gesendet (falls ein E-Mail-Konto existiert). Bitte prüfe auch deinen Spam-Ordner.',
+      };
+    } catch (error: unknown) {
+      return {
+        ok: false,
+        error: mapFirebaseAuthError(error, 'reset'),
       };
     }
   },
