@@ -1,7 +1,6 @@
 import React from 'react';
 import {
   BarChart3,
-  BookOpen,
   CalendarDays,
   Cloud,
   Compass,
@@ -34,7 +33,6 @@ const NAV_ITEMS: {
 }[] = [
   { id: 'bootcamp', label: 'Bootcamp', icon: Compass },
   { id: 'dashboard', label: 'Übersicht', icon: LayoutDashboard },
-  { id: 'theory', label: 'Theorie', icon: BookOpen },
   { id: 'plan', label: 'Lernplan', icon: CalendarDays },
   { id: 'training', label: 'Training', icon: Dumbbell },
   { id: 'analytics', label: 'Fortschritt', icon: BarChart3 },

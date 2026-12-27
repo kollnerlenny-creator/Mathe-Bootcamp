@@ -2,12 +2,11 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Loader2 } from 'lucide-react';
 import { AnalyticsView } from './components/AnalyticsView';
 import { AuthScreen } from './components/AuthScreen';
-import { BootcampView } from './components/BootcampView';
+import { BootcampSubView, BootcampView } from './components/BootcampView';
 import { CommandPalette } from './components/CommandPalette';
 import { DashboardView } from './components/DashboardView';
 import { Sidebar } from './components/Sidebar';
 import { StudyPlanView } from './components/StudyPlanView';
-import { TheoryView, TheoryViewMode } from './components/TheoryView';
 import { TrainingView } from './components/TrainingView';
 import { authService } from './services/authService';
 import {
@@ -28,10 +27,9 @@ import { BootcampState } from './types/bootcamp';
 const ROUTE_ORDER: Record<NavRoute, number> = {
   bootcamp: 0,
   dashboard: 1,
-  theory: 2,
-  plan: 3,
-  training: 4,
-  analytics: 5,
+  plan: 2,
+  training: 3,
+  analytics: 4,
 };
 
 export default function App() {
@@ -48,10 +46,10 @@ export default function App() {
     createInitialBootcampState()
   );
 
-  // Theory navigation state
+  // Integrated Bootcamp reference navigation state
   const [selectedTopicId, setSelectedTopicId] = useState<string | null>(null);
-  const [theoryCategory, setTheoryCategory] = useState<Category | 'all'>('all');
-  const [theoryViewMode, setTheoryViewMode] = useState<TheoryViewMode>('topics');
+  const [bootcampCategory, setBootcampCategory] = useState<Category | 'all'>('all');
+  const [bootcampSubView, setBootcampSubView] = useState<BootcampSubView>('runner');
 
   // Training navigation state
   const [trainingCategory, setTrainingCategory] = useState<Category | 'all'>('all');
@@ -168,22 +166,22 @@ export default function App() {
   };
 
   const handleOpenTopic = (topicId: string) => {
-    setTheoryViewMode('topics');
     setSelectedTopicId(topicId);
-    navigateTo('theory');
+    setBootcampSubView('chapter');
+    navigateTo('bootcamp');
   };
 
   const handleOpenCategoryTheory = (category: Category) => {
-    setTheoryViewMode('topics');
-    setTheoryCategory(category);
+    setBootcampCategory(category);
     setSelectedTopicId(null);
-    navigateTo('theory');
+    setBootcampSubView('formulas');
+    navigateTo('bootcamp');
   };
 
   const handleOpenChecklist = () => {
     setSelectedTopicId(null);
-    setTheoryViewMode('checklist');
-    navigateTo('theory');
+    setBootcampSubView('checklist');
+    navigateTo('bootcamp');
   };
 
   const handleStartTopicTraining = (topic: Topic) => {
@@ -241,10 +239,11 @@ export default function App() {
         activeRoute={activeRoute}
         onNavigate={(route) => {
           navigateTo(route);
-          if (route !== 'theory') {
+          if (route !== 'bootcamp') {
             setSelectedTopicId(null);
           } else {
-            setTheoryViewMode('topics');
+            setSelectedTopicId(null);
+            setBootcampSubView('runner');
           }
           if (route === 'training') {
             setTrainingTopicId('all');
@@ -272,10 +271,17 @@ export default function App() {
             <BootcampView
               user={user}
               bootcampState={bootcampState}
+              subView={bootcampSubView}
+              onSubViewChange={setBootcampSubView}
+              selectedTopicId={selectedTopicId}
+              onSelectTopic={setSelectedTopicId}
+              categoryFilter={bootcampCategory}
+              onCategoryFilterChange={setBootcampCategory}
               onUpdateState={handleUpdateBootcampState}
-              onOpenTopic={handleOpenTopic}
               onSaveQuestionAttempt={handleSaveAttempt}
               onToggleTopicCompleted={handleToggleCompleted}
+              onToggleTopicWeak={handleToggleWeak}
+              onStartTopicTraining={handleStartTopicTraining}
             />
           )}
 
@@ -283,7 +289,11 @@ export default function App() {
             <DashboardView
               user={user}
               bootcampState={bootcampState}
-              onNavigateBootcamp={() => navigateTo('bootcamp')}
+              onNavigateBootcamp={() => {
+                setSelectedTopicId(null);
+                setBootcampSubView('runner');
+                navigateTo('bootcamp');
+              }}
               onSelectStartTrack={handleSelectStartTrack}
               onOpenTopic={handleOpenTopic}
               onOpenCategoryTheory={handleOpenCategoryTheory}
@@ -295,22 +305,6 @@ export default function App() {
                 navigateTo('training');
               }}
               onNavigateAnalytics={() => navigateTo('analytics')}
-            />
-          )}
-
-          {activeRoute === 'theory' && (
-            <TheoryView
-              user={user}
-              selectedTopicId={selectedTopicId}
-              viewMode={theoryViewMode}
-              onViewModeChange={setTheoryViewMode}
-              categoryFilter={theoryCategory}
-              onCategoryFilterChange={setTheoryCategory}
-              onSelectTopic={setSelectedTopicId}
-              onToggleCompleted={handleToggleCompleted}
-              onToggleWeak={handleToggleWeak}
-              onSaveAttempt={handleSaveAttempt}
-              onStartTopicTraining={handleStartTopicTraining}
             />
           )}
 

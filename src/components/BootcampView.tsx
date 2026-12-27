@@ -8,6 +8,8 @@ import {
   ChevronDown,
   ChevronRight,
   Compass,
+  ExternalLink,
+  FileSpreadsheet,
   Lightbulb,
   ListChecks,
   Lock,
@@ -18,6 +20,7 @@ import {
   Unlock,
   X,
   XCircle,
+  Youtube,
 } from 'lucide-react';
 import {
   findStepAndLb,
@@ -27,13 +30,14 @@ import {
   WAHLBEREICHE,
 } from '../data/bootcamp';
 import { QUESTIONS } from '../data/questions';
+import { TOPICS } from '../data/topics';
 import {
   createEmptyStepProgress,
   getStepProgress,
   isStepUnlocked,
   unlockPhase,
 } from '../services/bootcampService';
-import { SolvedQuestionRecord, UserProgress } from '../types';
+import { Category, SolvedQuestionRecord, Topic, UserProgress } from '../types';
 import {
   BootcampDrill,
   BootcampOrderMode,
@@ -42,19 +46,33 @@ import {
   DrillAttemptState,
   StepProgress,
 } from '../types/bootcamp';
+import {
+  ChapterDetailPanel,
+  ChecklistPanel,
+  FormulasPanel,
+} from './BootcampReferencePanels';
 import { MathBlock, MathText } from './MathText';
+
+export type BootcampSubView = 'runner' | 'formulas' | 'checklist' | 'chapter';
 
 interface BootcampViewProps {
   user: UserProgress;
   bootcampState: BootcampState;
+  subView: BootcampSubView;
+  onSubViewChange: (view: BootcampSubView) => void;
+  selectedTopicId: string | null;
+  onSelectTopic: (topicId: string | null) => void;
+  categoryFilter: Category | 'all';
+  onCategoryFilterChange: (cat: Category | 'all') => void;
   onUpdateState: (next: BootcampState) => void;
-  onOpenTopic: (topicId: string) => void;
   onSaveQuestionAttempt: (
     questionId: string,
     record: SolvedQuestionRecord,
     relatedTopicId: string
   ) => void;
   onToggleTopicCompleted: (topicId: string) => void;
+  onToggleTopicWeak: (topicId: string) => void;
+  onStartTopicTraining: (topic: Topic) => void;
 }
 
 const PHASE_LABELS: { id: BootcampPhase; label: string; short: string }[] = [
@@ -282,10 +300,17 @@ const DrillCard: React.FC<DrillCardProps> = ({ drill, attempt, onSaveAttempt, is
 export const BootcampView: React.FC<BootcampViewProps> = ({
   user,
   bootcampState,
+  subView,
+  onSubViewChange,
+  selectedTopicId,
+  onSelectTopic,
+  categoryFilter,
+  onCategoryFilterChange,
   onUpdateState,
-  onOpenTopic,
   onSaveQuestionAttempt,
   onToggleTopicCompleted,
+  onToggleTopicWeak,
+  onStartTopicTraining,
 }) => {
   const [wbModalOpen, setWbModalOpen] = useState(false);
   const [curriculumOpenMobile, setCurriculumOpenMobile] = useState(false);
@@ -315,6 +340,17 @@ export const BootcampView: React.FC<BootcampViewProps> = ({
   const activeLb = activeEntry.lb;
   const activeStep = activeEntry.step;
   const activeProgress: StepProgress = getStepProgress(bootcampState, activeStep.id);
+  const linkedTopic = useMemo(
+    () =>
+      activeStep.relatedTopicId
+        ? TOPICS.find((t) => t.id === activeStep.relatedTopicId) ?? null
+        : null,
+    [activeStep.relatedTopicId]
+  );
+  const selectedChapterTopic = useMemo(
+    () => (selectedTopicId ? TOPICS.find((t) => t.id === selectedTopicId) ?? null : null),
+    [selectedTopicId]
+  );
 
   const totalSteps = orderedSteps.length;
   const passedCount = orderedSteps.filter(
@@ -374,6 +410,28 @@ export const BootcampView: React.FC<BootcampViewProps> = ({
       setExpandedLbIds((prev) => ({ ...prev, [entry.lb.id]: true }));
     }
     setCurriculumOpenMobile(false);
+    setVisibleMusterSteps(99);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleOpenChapter = (topicId: string) => {
+    onSelectTopic(topicId);
+    onSubViewChange('chapter');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleJumpToStep = (stepId: string) => {
+    const entry = findStepAndLb(stepId);
+    onUpdateState({
+      ...bootcampState,
+      started: true,
+      currentStepId: stepId,
+    });
+    if (entry) {
+      setExpandedLbIds((prev) => ({ ...prev, [entry.lb.id]: true }));
+    }
+    onSelectTopic(null);
+    onSubViewChange('runner');
     setVisibleMusterSteps(99);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
@@ -531,31 +589,81 @@ export const BootcampView: React.FC<BootcampViewProps> = ({
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            {/* Order toggle */}
+            {/* Integrated Bootcamp / Formulas / Checklist switcher */}
             <div className="flex items-center gap-0.5 p-0.5 rounded-lg bg-[#ECE4D6] border border-[#E2D9C8]">
               <button
                 type="button"
-                onClick={() => handleSetOrder('recommended')}
-                className={`px-2.5 py-1.5 rounded-md text-xs font-medium transition-colors whitespace-nowrap cursor-pointer ${
-                  bootcampState.orderMode === 'recommended'
+                onClick={() => {
+                  onSelectTopic(null);
+                  onSubViewChange('runner');
+                }}
+                className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-xs font-medium transition-colors whitespace-nowrap cursor-pointer ${
+                  subView === 'runner'
                     ? 'bg-[#FFFDF8] text-[#241E18] shadow-2xs'
                     : 'text-[#5B5146] hover:text-[#241E18]'
                 }`}
               >
-                Empfohlen (LB 2 vor)
+                <Compass className="w-3.5 h-3.5 text-[#B85021]" />
+                <span>Lernpfad</span>
               </button>
               <button
                 type="button"
-                onClick={() => handleSetOrder('curriculum')}
-                className={`px-2.5 py-1.5 rounded-md text-xs font-medium transition-colors whitespace-nowrap cursor-pointer ${
-                  bootcampState.orderMode === 'curriculum'
+                onClick={() => {
+                  onSelectTopic(null);
+                  onSubViewChange('formulas');
+                }}
+                className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-xs font-medium transition-colors whitespace-nowrap cursor-pointer ${
+                  subView === 'formulas'
                     ? 'bg-[#FFFDF8] text-[#241E18] shadow-2xs'
                     : 'text-[#5B5146] hover:text-[#241E18]'
                 }`}
               >
-                Lehrplan (1–9)
+                <FileSpreadsheet className="w-3.5 h-3.5 text-[#B85021]" />
+                <span>Formeln</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  onSelectTopic(null);
+                  onSubViewChange('checklist');
+                }}
+                className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-xs font-medium transition-colors whitespace-nowrap cursor-pointer ${
+                  subView === 'checklist'
+                    ? 'bg-[#FFFDF8] text-[#241E18] shadow-2xs'
+                    : 'text-[#5B5146] hover:text-[#241E18]'
+                }`}
+              >
+                <ListChecks className="w-3.5 h-3.5 text-[#B85021]" />
+                <span>Checkliste</span>
               </button>
             </div>
+
+            {subView === 'runner' && (
+              <div className="flex items-center gap-0.5 p-0.5 rounded-lg bg-[#ECE4D6] border border-[#E2D9C8]">
+                <button
+                  type="button"
+                  onClick={() => handleSetOrder('recommended')}
+                  className={`px-2.5 py-1.5 rounded-md text-xs font-medium transition-colors whitespace-nowrap cursor-pointer ${
+                    bootcampState.orderMode === 'recommended'
+                      ? 'bg-[#FFFDF8] text-[#241E18] shadow-2xs'
+                      : 'text-[#5B5146] hover:text-[#241E18]'
+                  }`}
+                >
+                  Empfohlen (LB 2 vor)
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleSetOrder('curriculum')}
+                  className={`px-2.5 py-1.5 rounded-md text-xs font-medium transition-colors whitespace-nowrap cursor-pointer ${
+                    bootcampState.orderMode === 'curriculum'
+                      ? 'bg-[#FFFDF8] text-[#241E18] shadow-2xs'
+                      : 'text-[#5B5146] hover:text-[#241E18]'
+                  }`}
+                >
+                  Lehrplan (1–9)
+                </button>
+              </div>
+            )}
 
             {/* Optional Wahlbereiche */}
             <button
@@ -617,8 +725,37 @@ export const BootcampView: React.FC<BootcampViewProps> = ({
         </div>
       </header>
 
-      {/* ONBOARDING / OVERVIEW */}
-      {!bootcampState.started ? (
+      {/* INTEGRATED REFERENCE SUB-VIEWS (FORMELN, CHECKLISTE, KAPITEL) */}
+      {subView === 'formulas' ? (
+        <FormulasPanel
+          categoryFilter={categoryFilter}
+          onCategoryFilterChange={onCategoryFilterChange}
+          onOpenChapter={handleOpenChapter}
+          onJumpToStep={handleJumpToStep}
+        />
+      ) : subView === 'checklist' ? (
+        <ChecklistPanel
+          user={user}
+          categoryFilter={categoryFilter}
+          onCategoryFilterChange={onCategoryFilterChange}
+          onOpenChapter={handleOpenChapter}
+        />
+      ) : subView === 'chapter' && selectedChapterTopic ? (
+        <ChapterDetailPanel
+          topic={selectedChapterTopic}
+          user={user}
+          onBack={() => {
+            onSelectTopic(null);
+            onSubViewChange('runner');
+          }}
+          onToggleCompleted={onToggleTopicCompleted}
+          onToggleWeak={onToggleTopicWeak}
+          onSaveAttempt={onSaveQuestionAttempt}
+          onStartTopicTraining={onStartTopicTraining}
+          onOpenChapter={handleOpenChapter}
+          onJumpToStep={handleJumpToStep}
+        />
+      ) : !bootcampState.started ? (
         <div className="space-y-6">
           <section className="bg-[#FFFDF8] border border-[#E2D9C8] rounded-xl p-5 sm:p-6 space-y-5">
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
@@ -872,16 +1009,33 @@ export const BootcampView: React.FC<BootcampViewProps> = ({
                   </p>
                 </div>
 
-                <div className="flex items-center gap-2 shrink-0">
-                  {activeStep.relatedTopicId && (
-                    <button
-                      type="button"
-                      onClick={() => onOpenTopic(activeStep.relatedTopicId!)}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#F3EDE2] hover:bg-[#EFE8DA] border border-[#E2D9C8] text-xs font-medium text-[#241E18] whitespace-nowrap cursor-pointer"
-                    >
-                      <BookOpen className="w-3.5 h-3.5 text-[#B85021]" />
-                      <span>Lehrbuch</span>
-                    </button>
+                <div className="flex flex-wrap items-center gap-2 shrink-0">
+                  {linkedTopic && (
+                    <>
+                      <button
+                        type="button"
+                        onClick={() => onToggleTopicWeak(linkedTopic.id)}
+                        title="Dieses Thema für gezielte Wiederholung markieren"
+                        className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-xs font-medium whitespace-nowrap cursor-pointer transition-colors ${
+                          user.weakTopics.includes(linkedTopic.id)
+                            ? 'bg-[#FDF5E6] border-[#F2D69B] text-[#8A4F09]'
+                            : 'bg-[#F3EDE2] hover:bg-[#EFE8DA] border-[#E2D9C8] text-[#5B5146] hover:text-[#241E18]'
+                        }`}
+                      >
+                        <AlertTriangle className="w-3.5 h-3.5" />
+                        <span>
+                          {user.weakTopics.includes(linkedTopic.id) ? 'Schwachstelle' : 'Merken'}
+                        </span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleOpenChapter(linkedTopic.id)}
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#F3EDE2] hover:bg-[#EFE8DA] border border-[#E2D9C8] text-xs font-medium text-[#241E18] whitespace-nowrap cursor-pointer"
+                      >
+                        <BookOpen className="w-3.5 h-3.5 text-[#B85021]" />
+                        <span>Nachschlagen</span>
+                      </button>
+                    </>
                   )}
                   <button
                     type="button"
@@ -1139,6 +1293,33 @@ export const BootcampView: React.FC<BootcampViewProps> = ({
                           </div>
                         ))}
                       </div>
+                    </div>
+                  )}
+
+                  {linkedTopic?.video && (
+                    <div className="rounded-xl bg-[#F3EDE2] border border-[#E2D9C8] p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                      <div className="min-w-0 space-y-0.5">
+                        <div className="flex items-center gap-2 text-[11px] text-[#837769]">
+                          <Youtube className="w-3.5 h-3.5 text-[#B93829] shrink-0" />
+                          <span>Video-Empfehlung</span>
+                          <span aria-hidden="true">·</span>
+                          <span>{linkedTopic.video.channel}</span>
+                          <span aria-hidden="true">·</span>
+                          <span className="tabular-nums">{linkedTopic.video.duration}</span>
+                        </div>
+                        <div className="text-xs sm:text-sm font-medium text-[#241E18] truncate">
+                          {linkedTopic.video.title}
+                        </div>
+                      </div>
+                      <a
+                        href={linkedTopic.video.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#FFFDF8] hover:bg-[#EFE8DA] border border-[#E2D9C8] text-xs font-medium text-[#241E18] whitespace-nowrap shrink-0 transition-colors"
+                      >
+                        <span>Auf YouTube</span>
+                        <ExternalLink className="w-3.5 h-3.5 text-[#837769]" />
+                      </a>
                     </div>
                   )}
                 </div>
