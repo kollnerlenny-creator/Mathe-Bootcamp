@@ -4,6 +4,7 @@ import {
   BookOpen,
   CalendarDays,
   Cloud,
+  Compass,
   Dumbbell,
   Flame,
   GraduationCap,
@@ -31,8 +32,9 @@ const NAV_ITEMS: {
   label: string;
   icon: React.ComponentType<{ className?: string }>;
 }[] = [
+  { id: 'bootcamp', label: 'Bootcamp', icon: Compass },
   { id: 'dashboard', label: 'Übersicht', icon: LayoutDashboard },
-  { id: 'theory', label: 'Theorie & Formeln', icon: BookOpen },
+  { id: 'theory', label: 'Theorie', icon: BookOpen },
   { id: 'plan', label: 'Lernplan', icon: CalendarDays },
   { id: 'training', label: 'Training', icon: Dumbbell },
   { id: 'analytics', label: 'Fortschritt', icon: BarChart3 },

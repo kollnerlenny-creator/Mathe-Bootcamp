@@ -16,8 +16,10 @@ import {
 import { CHECKLIST_ITEMS } from '../data/checklist';
 import { QUESTIONS } from '../data/questions';
 import { TOPICS } from '../data/topics';
+import { getOrderedSteps } from '../data/bootcamp';
 import { getTodayIsoDate } from '../services/authService';
 import { Category, UserProgress } from '../types';
+import { BootcampState } from '../types/bootcamp';
 import {
   CATEGORY_LABELS,
   getDaysUntilAbitur2027,
@@ -27,6 +29,8 @@ import {
 
 interface DashboardViewProps {
   user: UserProgress;
+  bootcampState: BootcampState;
+  onNavigateBootcamp: () => void;
   onSelectStartTrack: (category: Category) => void;
   onOpenTopic: (topicId: string) => void;
   onOpenCategoryTheory: (category: Category) => void;
@@ -56,6 +60,8 @@ const CATEGORIES: { id: Category; title: string; subtitle: string }[] = [
 
 export const DashboardView: React.FC<DashboardViewProps> = ({
   user,
+  bootcampState,
+  onNavigateBootcamp,
   onSelectStartTrack,
   onOpenTopic,
   onOpenCategoryTheory,
@@ -64,6 +70,16 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
   onNavigateTraining,
   onNavigateAnalytics,
 }) => {
+  const orderedBootcampSteps = getOrderedSteps(
+    bootcampState.orderMode,
+    bootcampState.selectedWahlbereiche
+  );
+  const currentBootcampEntry =
+    orderedBootcampSteps.find((x) => x.step.id === bootcampState.currentStepId) ??
+    orderedBootcampSteps[0];
+  const bootcampPassedCount = orderedBootcampSteps.filter(
+    (x) => bootcampState.stepProgress[x.step.id]?.gatePassed
+  ).length;
   const daysRemaining = getDaysUntilAbitur2027();
   const displayName = user.displayName?.trim() || getDisplayNameFromEmail(user.email);
   const activeStartTrack: Category = user.startTrack ?? 'analysis';
@@ -149,6 +165,35 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           </button>
         </div>
       </header>
+
+      {/* Aktueller Bootcamp-Stand */}
+      {currentBootcampEntry && (
+        <section className="bg-[#FDF1E9] border border-[#F0C9B5] rounded-xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="space-y-1 min-w-0">
+            <div className="flex items-center gap-2 text-xs font-semibold text-[#B85021]">
+              <Compass className="w-4 h-4 shrink-0" />
+              <span>
+                {currentBootcampEntry.lb.code} · Schritt {currentBootcampEntry.step.stepCode} ·{' '}
+                {bootcampPassedCount}/{orderedBootcampSteps.length} Gates bestanden
+              </span>
+            </div>
+            <div className="text-base font-semibold text-[#241E18] truncate">
+              {currentBootcampEntry.step.title}
+            </div>
+            <p className="text-xs text-[#6B4414]">
+              Fester 5-Schritte-Ablauf: Kurz-Check → LK-Erklärung → Musterbeispiel → Drills → Gate
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={onNavigateBootcamp}
+            className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-[#B85021] hover:bg-[#9C4118] text-xs font-semibold text-[#FFFDF8] whitespace-nowrap shrink-0 cursor-pointer"
+          >
+            <span>{bootcampState.started ? 'Bootcamp fortsetzen' : 'Bootcamp starten'}</span>
+            <ArrowRight className="w-4 h-4" />
+          </button>
+        </section>
+      )}
 
       {/* KPI-Karten (4er Grid) */}
       <section aria-label="Kennzahlen" className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">

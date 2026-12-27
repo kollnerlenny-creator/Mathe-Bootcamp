@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Loader2 } from 'lucide-react';
 import { AnalyticsView } from './components/AnalyticsView';
 import { AuthScreen } from './components/AuthScreen';
+import { BootcampView } from './components/BootcampView';
 import { CommandPalette } from './components/CommandPalette';
 import { DashboardView } from './components/DashboardView';
 import { Sidebar } from './components/Sidebar';
@@ -10,6 +11,11 @@ import { TheoryView, TheoryViewMode } from './components/TheoryView';
 import { TrainingView } from './components/TrainingView';
 import { authService } from './services/authService';
 import {
+  createInitialBootcampState,
+  loadBootcampState,
+  saveBootcampState,
+} from './services/bootcampService';
+import {
   Category,
   NavRoute,
   SolvedQuestionRecord,
@@ -17,13 +23,15 @@ import {
   Topic,
   UserProgress,
 } from './types';
+import { BootcampState } from './types/bootcamp';
 
 const ROUTE_ORDER: Record<NavRoute, number> = {
-  dashboard: 0,
-  theory: 1,
-  plan: 2,
-  training: 3,
-  analytics: 4,
+  bootcamp: 0,
+  dashboard: 1,
+  theory: 2,
+  plan: 3,
+  training: 4,
+  analytics: 5,
 };
 
 export default function App() {
@@ -31,11 +39,14 @@ export default function App() {
   const [authReady, setAuthReady] = useState(false);
   const [fatalError, setFatalError] = useState<Error | null>(null);
 
-  const [activeRoute, setActiveRoute] = useState<NavRoute>('dashboard');
+  const [activeRoute, setActiveRoute] = useState<NavRoute>('bootcamp');
   const [routeDirection, setRouteDirection] = useState<'forward' | 'backward'>('forward');
-  const activeRouteRef = useRef<NavRoute>('dashboard');
+  const activeRouteRef = useRef<NavRoute>('bootcamp');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
+  const [bootcampState, setBootcampState] = useState<BootcampState>(() =>
+    createInitialBootcampState()
+  );
 
   // Theory navigation state
   const [selectedTopicId, setSelectedTopicId] = useState<string | null>(null);
@@ -56,6 +67,9 @@ export default function App() {
     const unsubscribe = authService.subscribeAuth(
       (resolvedUser) => {
         setUser(resolvedUser);
+        if (resolvedUser) {
+          setBootcampState(loadBootcampState(resolvedUser.uid || resolvedUser.email));
+        }
         setAuthReady(true);
       },
       (err) => {
@@ -65,6 +79,16 @@ export default function App() {
     );
     return unsubscribe;
   }, []);
+
+  const handleUpdateBootcampState = useCallback(
+    (next: BootcampState) => {
+      setBootcampState(next);
+      if (user) {
+        saveBootcampState(user.uid || user.email, next);
+      }
+    },
+    [user]
+  );
 
   // Global Cmd+K / Ctrl+K shortcut
   useEffect(() => {
@@ -200,7 +224,14 @@ export default function App() {
   }
 
   if (!user) {
-    return <AuthScreen onAuthenticated={(loggedInUser) => setUser(loggedInUser)} />;
+    return (
+      <AuthScreen
+        onAuthenticated={(loggedInUser) => {
+          setBootcampState(loadBootcampState(loggedInUser.uid || loggedInUser.email));
+          setUser(loggedInUser);
+        }}
+      />
+    );
   }
 
   return (
@@ -237,9 +268,22 @@ export default function App() {
             routeDirection === 'forward' ? 'animate-page-forward' : 'animate-page-backward'
           }`}
         >
+          {activeRoute === 'bootcamp' && (
+            <BootcampView
+              user={user}
+              bootcampState={bootcampState}
+              onUpdateState={handleUpdateBootcampState}
+              onOpenTopic={handleOpenTopic}
+              onSaveQuestionAttempt={handleSaveAttempt}
+              onToggleTopicCompleted={handleToggleCompleted}
+            />
+          )}
+
           {activeRoute === 'dashboard' && (
             <DashboardView
               user={user}
+              bootcampState={bootcampState}
+              onNavigateBootcamp={() => navigateTo('bootcamp')}
               onSelectStartTrack={handleSelectStartTrack}
               onOpenTopic={handleOpenTopic}
               onOpenCategoryTheory={handleOpenCategoryTheory}

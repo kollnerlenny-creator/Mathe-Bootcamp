@@ -6,7 +6,7 @@ export type ExamPart = 'teil-a' | 'teil-b';
 
 export type ConfidenceRating = 'leicht' | 'mittel' | 'schwer';
 
-export type NavRoute = 'dashboard' | 'theory' | 'plan' | 'training' | 'analytics';
+export type NavRoute = 'bootcamp' | 'dashboard' | 'theory' | 'plan' | 'training' | 'analytics';
 
 export interface TheorySection {
   heading: string;
